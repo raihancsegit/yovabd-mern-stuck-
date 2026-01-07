@@ -11,10 +11,19 @@ const Login = () => {
         e.preventDefault();
         try {
             const res = await api.post('/auth/login', formData);
-            localStorage.setItem('token', res.data.token); // টোকেন সেভ করা
-            localStorage.setItem('user', JSON.stringify(res.data.user)); // ইউজারের নাম/ইমেইল সেভ করা
-            navigate('/');
-            window.location.reload(); // হেডার আপডেট করার জন্য
+
+            // টোকেন এবং ইউজার ইনফো সেভ করা
+            localStorage.setItem('token', res.data.token);
+            localStorage.setItem('user', JSON.stringify(res.data.user));
+
+            // 🔥 রোল অনুযায়ী রিডাইরেক্ট করা
+            if (res.data.user.role === 'admin') {
+                navigate('/admin'); // অ্যাডমিন হলে ড্যাশবোর্ডে পাঠাবে
+            } else {
+                navigate('/'); // সাধারণ কাস্টমার হলে হোমে পাঠাবে
+            }
+
+            window.location.reload();
         } catch (err) {
             setError(err.response?.data?.error || "Login failed.");
         }
@@ -25,16 +34,15 @@ const Login = () => {
             <h2 style={{ textAlign: 'center', color: '#ff6a00' }}>Login to YouvaBD</h2>
             {error && <p style={{ color: 'red', textAlign: 'center' }}>{error}</p>}
             <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '15px', marginTop: '20px' }}>
-                <input type="email" placeholder="Email Address" required onChange={(e) => setFormData({ ...formData, email: e.target.value })} style={inputStyle} />
-                <input type="password" placeholder="Password" required onChange={(e) => setFormData({ ...formData, password: e.target.value })} style={inputStyle} />
-                <button type="submit" style={buttonStyle}>LOGIN</button>
+                <input type="email" placeholder="Email" required onChange={(e) => setFormData({ ...formData, email: e.target.value })} style={inp} />
+                <input type="password" placeholder="Password" required onChange={(e) => setFormData({ ...formData, password: e.target.value })} style={inp} />
+                <button type="submit" style={btn}>LOGIN</button>
             </form>
-            <p style={{ textAlign: 'center', marginTop: '20px' }}>New to YouvaBD? <Link to="/register" style={{ color: '#ff6a00' }}>Register Now</Link></p>
+            <p style={{ textAlign: 'center', marginTop: '20px' }}>New here? <Link to="/register">Register</Link></p>
         </div>
     );
 };
-
-const inputStyle = { padding: '12px', borderRadius: '5px', border: '1px solid #ddd', fontSize: '15px' };
-const buttonStyle = { padding: '12px', background: '#ff6a00', color: '#fff', border: 'none', borderRadius: '5px', fontWeight: 'bold', cursor: 'pointer' };
+const inp = { padding: '12px', borderRadius: '5px', border: '1px solid #ddd' };
+const btn = { padding: '12px', background: '#ff6a00', color: '#fff', border: 'none', borderRadius: '5px', fontWeight: 'bold', cursor: 'pointer' };
 
 export default Login;

@@ -1,19 +1,41 @@
 const express = require('express');
 const router = express.Router();
-const { searchProducts, getProductDetails } = require('../controllers/productController');
-const { register, login } = require('../controllers/authController');
-const { createOrder } = require('../controllers/orderController');
+
+// ইমপোর্ট কন্ট্রোলারস
+const productCtrl = require('../controllers/productController');
+const authCtrl = require('../controllers/authController');
+const orderCtrl = require('../controllers/orderController');
+const settingCtrl = require('../controllers/settingController');
+
+// ইমপোর্ট মিডলওয়্যার
 const auth = require('../middleware/auth');
+const admin = require('../middleware/adminAuth');
 
-// Auth Routes
-router.post('/auth/register', register);
-router.post('/auth/login', login);
+// --- পাবলিক রুটস ---
+router.post('/auth/register', authCtrl.register);
+router.post('/auth/login', authCtrl.login);
+router.get('/search', productCtrl.searchProducts);
+router.post('/search/image', productCtrl.searchByImage);
+router.get('/details/:id', productCtrl.getProductDetails);
 
-// Product Routes
-router.get('/search', searchProducts);
-router.get('/details/:id', getProductDetails);
+// --- ইউজার রুটস ---
+router.put('/auth/profile', auth, authCtrl.updateProfile)
+router.post('/orders', auth, orderCtrl.createOrder);
+router.get('/orders/stats', auth, orderCtrl.getOrderStats);
+router.get('/orders/myorders', auth, orderCtrl.getMyOrders);
 
-// Order Routes
-router.post('/orders', auth, createOrder);
+// --- এডমিন রুটস ---
+router.get('/admin/orders', auth, admin, orderCtrl.getAllOrders);
+
+router.put('/admin/orders/:id', auth, admin, orderCtrl.updateOrderStatus);
+router.get('/admin/settings', auth, admin, settingCtrl.getSettings);
+router.post('/admin/settings', auth, admin, settingCtrl.updateSettings);
+
+const adminCtrl = require('../controllers/adminController');
+router.get('/admin/stats', auth, admin, adminCtrl.getDashboardStats);
+router.get('/admin/banners', auth, admin, adminCtrl.getBanners);
+router.post('/admin/banners', auth, admin, adminCtrl.addBanner);
+router.delete('/admin/banners/:id', auth, admin, adminCtrl.deleteBanner);
+router.post('/admin/banners/sync', auth, admin, adminCtrl.syncBanners);
 
 module.exports = router;

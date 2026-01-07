@@ -25,6 +25,13 @@ const Register = () => {
             <form onSubmit={handleRegister} style={{ display: 'flex', flexDirection: 'column', gap: '15px', marginTop: '20px' }}>
                 <input type="text" placeholder="Full Name" required onChange={(e) => setFormData({ ...formData, name: e.target.value })} style={inputStyle} />
                 <input type="email" placeholder="Email Address" required onChange={(e) => setFormData({ ...formData, email: e.target.value })} style={inputStyle} />
+                <input
+                    type="text"
+                    placeholder="Phone Number (01XXXXXXXXX)"
+                    required
+                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    style={inputStyle}
+                />
                 <input type="text" placeholder="Phone Number" required onChange={(e) => setFormData({ ...formData, phone: e.target.value })} style={inputStyle} />
                 <input type="password" placeholder="Password" required onChange={(e) => setFormData({ ...formData, password: e.target.value })} style={inputStyle} />
                 <button type="submit" style={buttonStyle}>REGISTER</button>

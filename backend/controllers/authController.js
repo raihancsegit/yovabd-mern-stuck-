@@ -25,6 +25,38 @@ exports.login = async (req, res) => {
         if (!isMatch) return res.status(400).json({ error: "Wrong password" });
 
         const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET || 'secret', { expiresIn: '7d' });
-        res.json({ token, user: { name: user.name, email: user.email } });
+        res.json({
+            token,
+            user: {
+                name: user.name,
+                email: user.email,
+                role: user.role
+            }
+        });
     } catch (error) { res.status(500).json({ error: "Login failed" }); }
+};
+
+exports.updateProfile = async (req, res) => {
+    try {
+        const { name, email, phone, profilePic } = req.body;
+        const user = await User.findById(req.user.id);
+
+        if (user) {
+            user.name = name || user.name;
+            user.email = email || user.email;
+            user.phone = phone || user.phone;
+            user.profilePic = profilePic || user.profilePic;
+
+            const updatedUser = await user.save();
+            res.json({
+                user: {
+                    name: updatedUser.name,
+                    email: updatedUser.email,
+                    phone: updatedUser.phone,
+                    role: updatedUser.role,
+                    profilePic: updatedUser.profilePic
+                }
+            });
+        }
+    } catch (err) { res.status(500).json({ error: "Update failed" }); }
 };
