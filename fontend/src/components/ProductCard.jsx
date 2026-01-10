@@ -1,21 +1,23 @@
 import { Link } from 'react-router-dom';
 import { formatSales } from '../utils/helpers';
+
 const ProductCard = ({ product }) => {
     return (
-        <Link to={`/product/${product.id}`} style={{ textDecoration: 'none' }}>
-            <div style={{ backgroundColor: '#fff', borderRadius: '6px', overflow: 'hidden', border: '1px solid #e0e0e0', transition: '0.3s', cursor: 'pointer', height: '100%' }}>
-                <img src={product.pic} alt="" style={{ width: '100%', height: '220px', objectFit: 'cover' }} />
-                <div style={{ padding: '12px' }}>
-                    <h3 style={{ fontSize: '13px', color: '#333', height: '36px', overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', lineHeight: '1.4' }}>{product.title}</h3>
-                    <p style={{ color: '#ff6a00', fontSize: '18px', fontWeight: '800', margin: '10px 0' }}>$ {product.price}</p>
-                    <p style={{ fontSize: '11px', color: '#888' }}>
-                        🔥 {formatSales(product.sales)} Sold | 📍 {product.location}
-                    </p>
-                    <button style={{ width: '100%', marginTop: '10px', padding: '7px', background: '#ff6a00', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>View Details</button>
+        <Link to={`/product/${product.id}`} className="card group flex flex-col no-underline overflow-hidden">
+            <div className="relative pt-[100%] overflow-hidden bg-gray-100">
+                <img src={product.pic} className="absolute top-0 left-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" referrerPolicy="no-referrer" />
+            </div>
+            <div className="p-3 flex flex-col flex-1">
+                <h3 className="text-xs md:text-sm font-medium text-gray-800 h-10 line-clamp-2 mb-2">{product.title}</h3>
+                <div className="mt-auto">
+                    <div className="text-primary text-lg font-black">$ {parseFloat(product.price).toFixed(2)}</div>
+                    <div className="flex justify-between items-center text-[10px] text-gray-500 mt-1">
+                        <span>🔥 {formatSales(product.sales)} Sold</span>
+                        <span>📍 {product.location}</span>
+                    </div>
                 </div>
             </div>
         </Link>
     );
 };
-
 export default ProductCard;

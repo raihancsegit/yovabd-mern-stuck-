@@ -15,7 +15,7 @@ import ShippingCalculator from '../components/details/ShippingCalculator';
 const ProductDetails = () => {
     const { id } = useParams();
     const dispatch = useDispatch();
-    const navigate = useNavigate(); // রিডাইরেক্ট করার জন্য
+    const navigate = useNavigate();
 
     const [product, setProduct] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -35,14 +35,22 @@ const ProductDetails = () => {
         window.scrollTo(0, 0);
     }, [id]);
 
-    if (loading) return <div className="spinner-container"><div className="spinner"></div></div>;
-    if (!product) return <h2>Product Not Found</h2>;
+    if (loading) return (
+        <div className="flex justify-center items-center h-[80vh]">
+            <div className="spinner"></div>
+        </div>
+    );
 
-    // --- ক্যালকুলেশন এবং ডাটা প্রসেসিং লজিক ---
+    if (!product) return (
+        <div className="container text-center py-20">
+            <h2 className="text-2xl font-bold text-gray-600">Product Not Found</h2>
+        </div>
+    );
+
     const totalQty = Object.values(quantities).reduce((a, b) => a + b, 0);
     const moq = 3;
 
-    // কার্টে পাঠানোর জন্য ডাটা ফরম্যাট করার ফাংশন
+    // কার্টে পাঠানোর ডাটা ফরম্যাট
     const getSelectedItems = () => {
         return product.skus
             .filter(sku => quantities[sku.Id] > 0)
@@ -53,144 +61,182 @@ const ProductDetails = () => {
                 pic: sku.Configurators?.[0]?.ImageUrl || product.mainPic,
                 variation: translateChinese(sku.Configurators?.map(c => c.Value || c.Vid).join(" / ")),
                 price: parseFloat(product.priceUSD),
-                qty: quantities[sku.Id]
+                qty: quantities[sku.Id],
+                shippingMethod: shippingMethod
             }));
     };
 
-    // ১. Add to Cart ফাংশন (আপডেটেড)
     const handleAddToCart = () => {
-        const rawItems = getSelectedItems(); // আপনার আগের ফাংশন যা আইটেম লিস্ট দেয়
-        if (rawItems.length === 0) return alert("Please select quantity first!");
-
-        // আইটেমগুলোর সাথে শিপিং মেথড যোগ করা হচ্ছে
-        const itemsWithShipping = rawItems.map(item => ({
-            ...item,
-            shippingMethod: shippingMethod // এটি 'air' অথবা 'sea' স্টেট থেকে আসবে
-        }));
-
-        dispatch(addToCart(itemsWithShipping));
+        const items = getSelectedItems();
+        if (items.length === 0) return alert("Please select quantity first!");
+        dispatch(addToCart(items));
         navigate('/cart');
     };
 
-    // ২. Buy Now ফাংশন (আপডেটেড)
     const handleBuyNow = () => {
-        const rawItems = getSelectedItems();
-        if (rawItems.length === 0) return alert("Please select quantity first!");
-
-        // আইটেমগুলোর সাথে শিপিং মেথড যোগ করা হচ্ছে
-        const itemsWithShipping = rawItems.map(item => ({
-            ...item,
-            shippingMethod: shippingMethod
-        }));
-
-        dispatch(addToCart(itemsWithShipping));
+        const items = getSelectedItems();
+        if (items.length === 0) return alert("Please select quantity first!");
+        dispatch(addToCart(items));
         navigate('/checkout');
     };
 
     return (
-        <div className="container" style={{ marginTop: '20px', display: 'flex', gap: '30px', flexWrap: 'wrap' }}>
+        <div className="bg-gray-50 min-h-screen pb-12">
+            <div className="container grid grid-cols-1 lg:grid-cols-4 gap-8 pt-6">
 
-            {/* --- LEFT & MIDDLE: Images & Selection --- */}
-            <div style={{ flex: 3, minWidth: '700px' }}>
-                <div style={{ display: 'flex', gap: '30px', backgroundColor: '#fff', padding: '20px', borderRadius: '8px' }}>
-                    <div style={{ flex: 1 }}><ImageGallery mainPic={product.mainPic} pictures={product.pictures} /></div>
+                {/* --- LEFT & MIDDLE COLUMN (3/4 Width) --- */}
+                <div className="lg:col-span-3 space-y-6">
 
-                    <div style={{ flex: 1.5 }}>
-                        <h1 style={{ fontSize: '18px', fontWeight: 'bold' }}>{product.title}</h1>
-
-                        {/* Price Tiers */}
-                        <div style={{ display: 'flex', gap: '10px', margin: '20px 0' }}>
-                            <div style={tierBox}><strong>${product.priceUSD}</strong><br /><small>MOQ: {moq} psc</small></div>
+                    {/* Main Selection Area */}
+                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col md:flex-row gap-8">
+                        {/* Image Gallery */}
+                        <div className="w-full md:w-1/3">
+                            <ImageGallery mainPic={product.mainPic} pictures={product.pictures} />
                         </div>
 
-                        {/* SKU List */}
-                        <div style={skuList}>
-                            {product.skus.map(sku => (
-                                <div key={sku.Id} style={skuRow}>
-                                    <img src={sku.Configurators?.[0]?.ImageUrl || product.mainPic} width="40" height="40" style={{ borderRadius: '4px' }} />
-                                    <span style={{ flex: 1, fontSize: '12px', fontWeight: '500' }}>
-                                        {translateChinese(sku.Configurators?.map(c => c.Value || c.Vid).join("/"))}
-                                    </span>
-                                    <div style={qtyInput}>
-                                        <button onClick={() => setQuantities({ ...quantities, [sku.Id]: Math.max(0, (quantities[sku.Id] || 0) - 1) })} style={qBtn}>-</button>
-                                        <span style={{ width: '30px', textAlign: 'center', fontWeight: 'bold' }}>{quantities[sku.Id] || 0}</span>
-                                        <button onClick={() => setQuantities({ ...quantities, [sku.Id]: (quantities[sku.Id] || 0) + 1 })} style={qBtn}>+</button>
+                        {/* Product Selection */}
+                        <div className="w-full md:w-2/3">
+                            <h1 className="text-lg md:text-xl font-black text-gray-800 leading-tight mb-4">
+                                {product.title}
+                            </h1>
+
+                            {/* Price Tiers */}
+                            <div className="flex gap-4 mb-6">
+                                <div className="bg-orange-50 border border-primary p-4 rounded-xl text-center flex-1 shadow-sm">
+                                    <div className="text-2xl font-black text-primary leading-none">${product.priceUSD}</div>
+                                    <div className="text-[10px] text-orange-400 font-bold uppercase mt-1 tracking-wider">
+                                        MOQ: {moq} Pieces
                                     </div>
                                 </div>
-                            ))}
+                                <div className="bg-gray-50 border border-gray-100 p-4 rounded-xl text-center flex-1">
+                                    <div className="text-sm font-bold text-gray-400">Wholesale Ready</div>
+                                    <div className="text-[10px] text-gray-400 uppercase mt-1">Direct from Factory</div>
+                                </div>
+                            </div>
+
+                            {/* SKU Variations List */}
+                            <div className="max-h-[450px] overflow-y-auto pr-2 space-y-3 custom-scrollbar">
+                                <p className="text-xs font-black text-gray-400 uppercase tracking-widest mb-3">Available Variations:</p>
+                                {product.skus.map(sku => (
+                                    <div key={sku.Id} className="flex items-center gap-4 p-3 rounded-xl border border-gray-50 hover:bg-gray-50 transition-colors group">
+                                        <img
+                                            src={sku.Configurators?.[0]?.ImageUrl || product.mainPic}
+                                            className="w-12 h-12 rounded-lg object-cover shadow-sm border border-white"
+                                            alt="sku"
+                                        />
+                                        <div className="flex-1">
+                                            <div className="text-xs font-bold text-gray-700 leading-tight">
+                                                {translateChinese(sku.Configurators?.map(c => c.Value || c.Vid).join("/"))}
+                                            </div>
+                                            <div className="text-[10px] text-gray-400 mt-0.5">Stock: {sku.Quantity}</div>
+                                        </div>
+                                        {/* Quantity Selector */}
+                                        <div className="flex items-center border border-gray-200 rounded-lg bg-white shadow-sm overflow-hidden h-9">
+                                            <button
+                                                onClick={() => setQuantities({ ...quantities, [sku.Id]: Math.max(0, (quantities[sku.Id] || 0) - 1) })}
+                                                className="px-3 bg-gray-50 hover:bg-gray-100 text-lg font-medium transition-colors"
+                                            >-</button>
+                                            <span className="w-10 text-center text-sm font-black text-gray-800">
+                                                {quantities[sku.Id] || 0}
+                                            </span>
+                                            <button
+                                                onClick={() => setQuantities({ ...quantities, [sku.Id]: (quantities[sku.Id] || 0) + 1 })}
+                                                className="px-3 bg-gray-50 hover:bg-gray-100 text-primary text-lg font-medium transition-colors"
+                                            >+</button>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                {/* Seller Info & Tabs */}
-                <div style={{ marginTop: '30px' }}>
-                    <SellerRating vendor={product.vendor} score={18} />
-                    <div style={{ background: '#fff', borderRadius: '8px', overflow: 'hidden' }}>
-                        <div style={{ display: 'flex', borderBottom: '1px solid #eee' }}>
-                            {['spec', 'description', 'seller'].map(t => (
-                                <button key={t} onClick={() => setActiveTab(t)} style={tabStyle(activeTab === t)}>{t}</button>
+                    {/* Seller Rating Section */}
+                    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                        <SellerRating vendor={product.vendor} score={18} />
+                    </div>
+
+                    {/* Tabs Section (Specification, Description, Seller) */}
+                    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                        <div className="flex bg-gray-50 border-b border-gray-100 overflow-x-auto no-scrollbar">
+                            {[
+                                { id: 'spec', label: 'Specification' },
+                                { id: 'description', label: 'Description' },
+                                { id: 'seller', label: 'Seller Info' }
+                            ].map(t => (
+                                <button
+                                    key={t.id}
+                                    onClick={() => setActiveTab(t.id)}
+                                    className={`px-8 py-4 text-xs font-black uppercase tracking-widest transition-all whitespace-nowrap ${activeTab === t.id
+                                            ? 'bg-white text-primary border-b-4 border-primary'
+                                            : 'text-gray-400 hover:text-gray-600'
+                                        }`}
+                                >
+                                    {t.label}
+                                </button>
                             ))}
                         </div>
-                        <div style={{ padding: '20px' }}>
+                        <div className="p-6 md:p-8">
                             {activeTab === 'spec' && <SpecTable attributes={product.attributes} />}
                             {activeTab === 'description' && <ProductDesc html={product.description} />}
                             {activeTab === 'seller' && <SellerInfo vendor={product.vendor} location={product.location} />}
                         </div>
                     </div>
                 </div>
-            </div>
 
-            {/* --- RIGHT SIDEBAR: Calculator & Actions --- */}
-            <div style={{ flex: 1, minWidth: '300px' }}>
-                <div style={{ background: '#fff', padding: '20px', borderRadius: '8px', border: '1px solid #eee', position: 'sticky', top: '90px' }}>
+                {/* --- RIGHT SIDEBAR COLUMN (1/4 Width) --- */}
+                <div className="lg:col-span-1">
+                    <div className="sticky top-24 space-y-6">
+                        {/* Calculator Card */}
+                        <div className="bg-white p-6 rounded-2xl shadow-xl border border-gray-100">
+                            <ShippingCalculator
+                                totalQty={totalQty}
+                                unitPrice={product?.priceUSD}
+                                shippingMethod={shippingMethod}
+                                setShippingMethod={setShippingMethod}
+                            />
 
-                    <ShippingCalculator
-                        totalQty={totalQty}
-                        unitPrice={product?.priceUSD}
-                        shippingMethod={shippingMethod}
-                        setShippingMethod={setShippingMethod}
-                    />
+                            {/* Action Buttons */}
+                            <div className="mt-6 space-y-3">
+                                <button
+                                    disabled={totalQty < moq}
+                                    onClick={handleAddToCart}
+                                    className={`w-full py-4 rounded-xl font-black text-base uppercase tracking-tighter shadow-lg transition-all active:scale-95 ${totalQty < moq
+                                            ? 'bg-gray-200 text-gray-400 cursor-not-allowed shadow-none'
+                                            : 'bg-secondary text-white hover:bg-opacity-90 shadow-cyan-900/20'
+                                        }`}
+                                >
+                                    Add to Cart
+                                </button>
 
-                    {/* Action Buttons */}
-                    <div style={{ marginTop: '20px' }}>
-                        <button
-                            disabled={totalQty < moq}
-                            style={{ ...btnStyle, backgroundColor: totalQty < moq ? '#ccc' : '#008296' }}
-                            onClick={handleAddToCart}
-                        >
-                            Add to Cart
-                        </button>
+                                <button
+                                    disabled={totalQty < moq}
+                                    onClick={handleBuyNow}
+                                    className={`w-full py-4 rounded-xl font-black text-base uppercase tracking-tighter shadow-lg transition-all active:scale-95 ${totalQty < moq
+                                            ? 'bg-gray-200 text-gray-400 cursor-not-allowed shadow-none'
+                                            : 'bg-primary text-white hover:bg-orange-600 shadow-orange-900/20'
+                                        }`}
+                                >
+                                    Buy Now
+                                </button>
 
-                        <button
-                            disabled={totalQty < moq}
-                            style={{ ...btnStyle, backgroundColor: totalQty < moq ? '#ccc' : '#ff6a00', marginTop: '10px' }}
-                            onClick={handleBuyNow}
-                        >
-                            Buy Now
-                        </button>
+                                {totalQty < moq && (
+                                    <p className="text-[10px] text-red-500 font-bold text-center bg-red-50 py-2 rounded-lg border border-red-100">
+                                        ⚠️ Minimum order {moq} units required.
+                                    </p>
+                                )}
+                            </div>
+                        </div>
 
-                        {totalQty < moq && (
-                            <p style={{ color: 'red', fontSize: '11px', textAlign: 'center', marginTop: '10px' }}>
-                                ⚠️ Minimum order quantity {moq} pieces required.
-                            </p>
-                        )}
+                        {/* Side Suggestions Card */}
+                        <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                            <Suggestions />
+                        </div>
                     </div>
-
-                    <Suggestions />
                 </div>
-            </div>
 
+            </div>
         </div>
     );
 };
-
-// --- Styles (আপনার আগেরগুলোই রাখা হয়েছে) ---
-const tierBox = { padding: '10px 20px', border: '1px solid #ff6a00', borderRadius: '5px', textAlign: 'center', background: '#fff7f2' };
-const skuList = { maxHeight: '400px', overflowY: 'auto', marginTop: '20px', border: '1px solid #f4f4f4', padding: '10px', borderRadius: '8px' };
-const skuRow = { display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 0', borderBottom: '1px solid #eee' };
-const qtyInput = { display: 'flex', alignItems: 'center', border: '1px solid #ddd', borderRadius: '4px', overflow: 'hidden' };
-const qBtn = { padding: '5px 12px', border: 'none', background: '#f4f4f4', cursor: 'pointer' };
-const btnStyle = { width: '100%', padding: '15px', border: 'none', borderRadius: '5px', color: '#fff', fontWeight: 'bold', cursor: 'pointer', fontSize: '16px', transition: '0.3s' };
-const tabStyle = (active) => ({ padding: '15px 25px', border: 'none', background: active ? '#fff' : '#f9f9f9', color: active ? '#ff6a00' : '#666', borderBottom: active ? '3px solid #ff6a00' : 'none', cursor: 'pointer', fontWeight: 'bold', textTransform: 'capitalize' });
 
 export default ProductDetails;

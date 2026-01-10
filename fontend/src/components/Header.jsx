@@ -4,7 +4,11 @@ import { useSelector } from 'react-redux';
 import axios from 'axios';
 import api from '../api/config';
 
-const Header = ({ onSearch, setProducts, setLoading }) => {
+const Header = ({ onSearch, setProducts, setLoading, setIsImageSearch }) => {
+    const safeSetLoading = setLoading || (() => { });
+    const safeSetProducts = setProducts || (() => { });
+    const safeSetIsImageSearch = setIsImageSearch || (() => { });
+
     const [query, setQuery] = useState("");
     const navigate = useNavigate();
 
@@ -13,99 +17,126 @@ const Header = ({ onSearch, setProducts, setLoading }) => {
     const totalCount = cartItems.reduce((acc, item) => acc + item.qty, 0);
 
     const handleSearchClick = () => {
-        if (query.trim()) { onSearch(query); navigate('/'); }
+        if (query.trim()) {
+            onSearch(query);
+            navigate('/');
+        }
     };
 
     const handleLogoClick = () => { setQuery(""); onSearch(""); navigate('/'); };
 
-    const handleLogout = () => { localStorage.clear(); navigate('/login'); window.location.reload(); };
+    const handleLogout = () => {
+        localStorage.clear();
+        navigate('/login');
+        window.location.reload();
+    };
 
-    // --- ইমেজ সার্চ হ্যান্ডলার (FIXED) ---
     const handleImageUpload = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
 
-        setLoading(true); // এখন এটি কাজ করবে
+        safeSetLoading(true);
         navigate('/');
 
         try {
             const formData = new FormData();
             formData.append('image', file);
 
-            // 🔥 ImgBB API Key এখানে বসান
             const IMGBB_KEY = "ffb3bf369c2524cdd3f63c75a986910b";
-
             const imgRes = await axios.post(`https://api.imgbb.com/1/upload?key=${IMGBB_KEY}`, formData);
             const publicUrl = imgRes.data.data.url;
 
-            // আমাদের ব্যাকএন্ড কল করা হচ্ছে
             const res = await api.post('/search/image', { imageUrl: publicUrl });
-            setProducts(res.data);
-            onSearch("Image Search Result"); // টাইটেল আপডেট করার জন্য
+
+            safeSetIsImageSearch(true);
+            safeSetProducts(res.data);
+            onSearch("Results for Uploaded Image");
 
         } catch (err) {
             console.error(err);
-            alert("Image search failed. Try a smaller or different image.");
+            alert("Image search failed. Try a smaller image.");
         } finally {
-            setLoading(false);
+            safeSetLoading(false);
         }
     };
 
     return (
-        <header style={{ backgroundColor: '#fff', boxShadow: '0 2px 10px rgba(0,0,0,0.1)', position: 'sticky', top: 0, zIndex: 1000 }}>
-            <div style={{ backgroundColor: '#ff6a00', color: '#fff', textAlign: 'center', padding: '5px 0', fontSize: '12px' }}>
+        <header className="sticky top-0 z-50 bg-white shadow-md">
+            {/* Top Orange Bar */}
+            <div className="bg-primary text-white text-center py-1 text-[10px] md:text-xs font-medium">
                 YouvaBD - Premium China Import (USDT)
             </div>
 
-            <div className="container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 0' }}>
-                <Link to="/" onClick={handleLogoClick} style={{ textDecoration: 'none' }}>
-                    <div style={{ fontSize: '28px', fontWeight: '900', color: '#ff6a00' }}>YouvaBD</div>
+            {/* Main Header Container */}
+            <div className="container flex flex-col md:flex-row items-center justify-between py-3 gap-4">
+
+                {/* Logo */}
+                <Link to="/" onClick={handleLogoClick} className="no-underline">
+                    <div className="text-3xl font-black text-primary tracking-tighter">
+                        Youva<span className="text-black">BD</span>
+                    </div>
                 </Link>
 
-                {/* সার্চ বার ও ক্যামেরা আইকন */}
-                <div style={{ flex: 1, display: 'flex', maxWidth: '600px', margin: '0 20px', border: '2px solid #ff6a00', borderRadius: '30px', overflow: 'hidden' }}>
+                {/* Search Bar Wrapper */}
+                <div className="flex-1 w-full max-w-2xl flex border-2 border-primary rounded-full overflow-hidden bg-gray-50 focus-within:ring-2 focus-within:ring-orange-200 transition-all">
                     <input
                         type="text"
                         placeholder="Search products..."
+                        className="flex-1 px-5 py-2 bg-transparent outline-none text-sm md:text-base placeholder-gray-400"
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
                         onKeyPress={(e) => e.key === 'Enter' && handleSearchClick()}
-                        style={{ flex: 1, padding: '12px 20px', border: 'none', outline: 'none' }}
                     />
 
-                    <label title="Search by Image" style={{ padding: '10px', cursor: 'pointer', background: '#f8f8f8', display: 'flex', alignItems: 'center' }}>
-                        📷
+                    {/* Image Search Camera Icon */}
+                    <label title="Search by Image" className="p-2 cursor-pointer hover:bg-gray-200 flex items-center border-l border-gray-100 transition-colors">
+                        <span className="text-xl">📷</span>
                         <input type="file" hidden accept="image/*" onChange={handleImageUpload} />
                     </label>
 
-                    <button onClick={handleSearchClick} style={{ padding: '0 25px', backgroundColor: '#ff6a00', color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 'bold' }}>SEARCH</button>
+                    {/* Search Button */}
+                    <button
+                        onClick={handleSearchClick}
+                        className="bg-primary text-white px-6 font-bold hover:bg-orange-600 transition-colors hidden sm:block"
+                    >
+                        SEARCH
+                    </button>
                 </div>
 
-                {/* লগইন ও কার্ট */}
-                <div style={{ display: 'flex', gap: '20px', alignItems: 'center', fontSize: '14px', fontWeight: '600' }}>
+                {/* Right Side Menu Items */}
+                <div className="flex items-center gap-5 md:gap-7 text-sm font-bold text-gray-700">
                     {user ? (
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-                            {/* যদি ইউজার অ্যাডমিন হয়, তবে আলাদা একটি বাটন দেখাবে */}
+                        <div className="flex items-center gap-4">
                             {user.role === 'admin' && (
-                                <Link to="/admin" style={{ backgroundColor: '#333', color: '#fff', padding: '5px 12px', borderRadius: '4px', textDecoration: 'none', fontSize: '12px' }}>
-                                    Admin Panel
+                                <Link to="/admin" className="bg-gray-800 text-white px-3 py-1.5 rounded-md text-[10px] hover:bg-black no-underline transition-all">
+                                    ADMIN
                                 </Link>
                             )}
-
-                            <Link to="/dashboard" style={{ textDecoration: 'none', color: '#333', fontWeight: '700' }}>
-                                👤 {user.name}
+                            <Link to="/dashboard" className="no-underline text-gray-800 hover:text-primary transition-colors flex items-center gap-1">
+                                <span className="text-lg">👤</span>
+                                <span className="hidden sm:inline">{user.name.split(' ')[0]}</span>
                             </Link>
-
-                            <span onClick={handleLogout} style={{ cursor: 'pointer', color: 'red', fontSize: '12px' }}>Logout</span>
+                            <span
+                                onClick={handleLogout}
+                                className="cursor-pointer text-red-500 hover:text-red-700 text-xs uppercase"
+                            >
+                                Logout
+                            </span>
                         </div>
                     ) : (
-                        <Link to="/login" style={{ textDecoration: 'none', color: '#333' }}>Login</Link>
+                        <Link to="/login" className="no-underline text-gray-800 hover:text-primary font-bold">
+                            Login
+                        </Link>
                     )}
 
-                    <Link to="/cart" style={{ textDecoration: 'none', color: '#333', position: 'relative' }}>
-                        🛒 Cart
+                    {/* Cart Icon with Dynamic Count Badge */}
+                    <Link to="/cart" className="relative flex flex-col items-center no-underline text-gray-800 hover:text-primary group">
+                        <span className="text-2xl transition-transform group-hover:scale-110">🛒</span>
+                        <span className="text-[10px] font-bold uppercase tracking-widest mt-0.5">Cart</span>
                         {totalCount > 0 && (
-                            <span style={{ position: 'absolute', top: '-10px', right: '-10px', background: '#ff6a00', color: '#fff', borderRadius: '50%', padding: '2px 6px', fontSize: '10px' }}>{totalCount}</span>
+                            <span className="absolute -top-2 -right-2 bg-primary text-white text-[10px] rounded-full w-5 h-5 flex items-center justify-center font-black shadow-lg animate-bounce">
+                                {totalCount}
+                            </span>
                         )}
                     </Link>
                 </div>

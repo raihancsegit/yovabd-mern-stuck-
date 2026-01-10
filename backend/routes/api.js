@@ -6,7 +6,7 @@ const productCtrl = require('../controllers/productController');
 const authCtrl = require('../controllers/authController');
 const orderCtrl = require('../controllers/orderController');
 const settingCtrl = require('../controllers/settingController');
-
+const adminCtrl = require('../controllers/adminController');
 // ইমপোর্ট মিডলওয়্যার
 const auth = require('../middleware/auth');
 const admin = require('../middleware/adminAuth');
@@ -17,6 +17,7 @@ router.post('/auth/login', authCtrl.login);
 router.get('/search', productCtrl.searchProducts);
 router.post('/search/image', productCtrl.searchByImage);
 router.get('/details/:id', productCtrl.getProductDetails);
+router.get('/banners', adminCtrl.getBanners);
 
 // --- ইউজার রুটস ---
 router.put('/auth/profile', auth, authCtrl.updateProfile)
@@ -31,7 +32,7 @@ router.put('/admin/orders/:id', auth, admin, orderCtrl.updateOrderStatus);
 router.get('/admin/settings', auth, admin, settingCtrl.getSettings);
 router.post('/admin/settings', auth, admin, settingCtrl.updateSettings);
 
-const adminCtrl = require('../controllers/adminController');
+
 router.get('/admin/stats', auth, admin, adminCtrl.getDashboardStats);
 router.get('/admin/banners', auth, admin, adminCtrl.getBanners);
 router.post('/admin/banners', auth, admin, adminCtrl.addBanner);

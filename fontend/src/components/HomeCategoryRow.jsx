@@ -10,13 +10,27 @@ const HomeCategoryRow = ({ title, keyword }) => {
     }, [keyword]);
 
     return (
-        <div className="container" style={{ marginTop: '40px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-                <h2 style={{ fontSize: '20px', color: '#008296', borderLeft: '5px solid #ff6a00', paddingLeft: '15px' }}>{title}</h2>
-                <span style={{ color: '#ff6a00', cursor: 'pointer', fontWeight: 'bold' }}>View All ➔</span>
+        <div className="container mt-12 px-4 md:px-0">
+            {/* Header Section */}
+            <div className="flex justify-between items-center mb-6">
+                <h2 className="text-lg md:text-xl font-bold text-secondary border-l-4 border-primary pl-4 uppercase tracking-tight">
+                    {title}
+                </h2>
+                <span className="text-primary font-bold text-sm cursor-pointer hover:underline flex items-center gap-1 transition-all">
+                    View All <span className="text-lg">➔</span>
+                </span>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '20px' }}>
-                {products.map(p => <ProductCard key={p.id} product={p} />)}
+
+            {/* Product Grid - Responsive (2 to 5 columns) */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
+                {products.length > 0 ? (
+                    products.map(p => <ProductCard key={p.id} product={p} />)
+                ) : (
+                    // Skeleton loader while loading
+                    [...Array(5)].map((_, i) => (
+                        <div key={i} className="h-64 bg-gray-100 rounded-xl animate-pulse"></div>
+                    ))
+                )}
             </div>
         </div>
     );

@@ -1,23 +1,20 @@
+import React from 'react';
+
 const PriceTiers = ({ tiers }) => {
     if (!tiers || tiers.length === 0) return null;
 
     return (
-        <div style={{ display: 'flex', gap: '15px', margin: '20px 0', flexWrap: 'wrap' }}>
+        <div className="flex flex-wrap gap-4 my-6">
             {tiers.map((tier, index) => (
-                <div key={index} style={{
-                    flex: 1,
-                    minWidth: '100px',
-                    padding: '10px',
-                    border: '1px solid #ff6a00',
-                    borderRadius: '6px',
-                    textAlign: 'center',
-                    backgroundColor: '#fff7f2'
-                }}>
-                    <div style={{ fontSize: '18px', fontWeight: 'bold', color: '#ff6a00' }}>
+                <div
+                    key={index}
+                    className="flex-1 min-w-[120px] p-4 rounded-2xl border-2 border-orange-50 bg-orange-50/30 text-center transition-all hover:shadow-md hover:bg-orange-50 group"
+                >
+                    <div className="text-2xl font-black text-primary leading-none group-hover:scale-110 transition-transform">
                         ${tier.priceUSD}
                     </div>
-                    <div style={{ fontSize: '12px', color: '#666' }}>
-                        ≥ {tier.min} units
+                    <div className="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-2 border-t border-orange-100 pt-2">
+                        ≥ {tier.min} Units
                     </div>
                 </div>
             ))}

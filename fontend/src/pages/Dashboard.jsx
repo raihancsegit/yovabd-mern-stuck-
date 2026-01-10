@@ -45,11 +45,10 @@ const Dashboard = () => {
             });
             localStorage.setItem('user', JSON.stringify(res.data.user));
             setUser(res.data.user);
-            alert("Profile Updated Successfully!");
+            alert("✅ Profile Updated Successfully!");
         } catch (err) { alert("Update failed."); }
     };
 
-    // --- ১০টি মেনু আইটেম ---
     const menuItems = [
         { id: 'Dashboard', icon: '⊞' },
         { id: 'Orders', icon: '🛍️' },
@@ -63,31 +62,44 @@ const Dashboard = () => {
         { id: 'Logout', icon: '⏻', action: handleLogout },
     ];
 
-    if (loading) return <div className="spinner-container"><div className="spinner"></div></div>;
+    if (loading) return <div className="flex justify-center items-center h-screen"><div className="spinner"></div></div>;
 
     return (
-        <div style={{ backgroundColor: '#f4f7f6', minHeight: '100vh', paddingBottom: '50px' }}>
+        <div className="bg-gray-50 min-h-screen pb-12">
 
             {/* --- ১. টপ প্রোফাইল এবং নেভিগেশন বার --- */}
-            <div style={topNavSection}>
-                <div className="container">
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '20px', padding: '20px 0' }}>
-                        <div style={avatar}>{user?.name ? user.name[0] : 'U'}</div>
-                        <div style={{ flex: 1 }}>
-                            <h3 style={{ margin: 0 }}>{user?.phone || 'No Phone'}</h3>
-                            <span style={pointsBadge}>⭐ 0 Points</span>
+            <div className="bg-white border-b border-gray-100 shadow-sm sticky top-0 md:static z-40">
+                <div className="container py-4">
+                    <div className="flex flex-col lg:flex-row items-center gap-6">
+                        <div className="w-16 h-16 md:w-20 md:h-20 bg-primary text-white rounded-full flex items-center justify-center text-3xl font-black shadow-lg shadow-orange-200">
+                            {user?.name ? user.name[0] : 'U'}
                         </div>
 
-                        {/* আইকন মেনু */}
-                        <div style={iconNav}>
+                        <div className="flex-1 text-center lg:text-left">
+                            <h3 className="text-xl font-black text-gray-800">{user?.phone || 'No Phone'}</h3>
+                            <div className="mt-1 flex flex-wrap justify-center lg:justify-start gap-2">
+                                <span className="bg-orange-50 text-primary border border-orange-100 px-3 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider">
+                                    ⭐ 0 Points
+                                </span>
+                                <span className="bg-gray-100 text-gray-600 px-3 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider">
+                                    {user?.email}
+                                </span>
+                            </div>
+                        </div>
+
+                        {/* আইকন মেনু - মোবাইলে হরাইজন্টাল স্ক্রল হবে */}
+                        <div className="flex gap-1 overflow-x-auto pb-2 w-full lg:w-auto no-scrollbar scroll-smooth">
                             {menuItems.map(item => (
                                 <div
                                     key={item.id}
                                     onClick={item.action ? item.action : () => setActiveTab(item.id)}
-                                    style={{ ...navIconBox, backgroundColor: activeTab === item.id ? '#fff' : 'transparent', boxShadow: activeTab === item.id ? '0 4px 12px rgba(0,0,0,0.05)' : 'none' }}
+                                    className={`flex flex-col items-center min-w-[75px] p-3 rounded-2xl cursor-pointer transition-all duration-300 ${activeTab === item.id
+                                        ? 'bg-white shadow-xl shadow-gray-200 scale-105 border border-gray-50'
+                                        : 'hover:bg-gray-50 text-gray-400'
+                                        }`}
                                 >
-                                    <span style={{ fontSize: '20px' }}>{item.icon}</span>
-                                    <span style={{ fontSize: '11px', fontWeight: 'bold', marginTop: '5px' }}>{item.id}</span>
+                                    <span className={`text-2xl ${activeTab === item.id ? 'text-primary' : ''}`}>{item.icon}</span>
+                                    <span className={`text-[10px] font-black uppercase mt-1 tracking-tighter ${activeTab === item.id ? 'text-gray-800' : ''}`}>{item.id}</span>
                                 </div>
                             ))}
                         </div>
@@ -95,79 +107,104 @@ const Dashboard = () => {
                 </div>
             </div>
 
-            <div className="container" style={{ marginTop: '30px', display: 'flex', gap: '30px' }}>
+            <div className="container mt-8 flex flex-col lg:flex-row gap-8">
 
                 {/* --- ২. ডাইনামিক কন্টেন্ট এরিয়া --- */}
-                <div style={{ flex: 3 }}>
+                <div className="flex-[3]">
 
                     {/* Dashboard Tab */}
                     {activeTab === 'Dashboard' && (
-                        <div>
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '20px' }}>
-                                <StatCard label="Pending" value={stats.pending} color="#ff6a00" />
-                                <StatCard label="Processing" value={stats.processing} color="#008296" />
-                                <StatCard label="Completed" value={stats.completed} color="#27ae60" />
+                        <div className="space-y-6">
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                                <StatCard label="Pending" value={stats.pending} color="border-primary" icon="⏳" />
+                                <StatCard label="Processing" value={stats.processing} color="border-secondary" icon="📦" />
+                                <StatCard label="Completed" value={stats.completed} color="border-green-500" icon="✅" />
                             </div>
-                            <div style={contentCard}>
-                                <h3>Recently Viewed</h3>
-                                <p style={{ color: '#999', textAlign: 'center', padding: '40px' }}>You haven't viewed any products recently.</p>
+                            <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
+                                <h3 className="text-lg font-black text-gray-800 mb-6 uppercase tracking-widest">Recently Viewed</h3>
+                                <div className="py-20 text-center">
+                                    <div className="text-5xl mb-4 opacity-20">📂</div>
+                                    <p className="text-gray-400 font-medium">You haven't viewed any products recently.</p>
+                                </div>
                             </div>
                         </div>
                     )}
 
                     {/* Orders Tab */}
                     {activeTab === 'Orders' && (
-                        <div style={contentCard}>
-                            <h3>My Orders History</h3>
-                            {orders.length === 0 ? <p>No orders placed yet.</p> : orders.map(order => (
-                                <div key={order._id} style={orderRow}>
-                                    <img src={order.orderItems[0]?.pic} width="50" height="50" style={{ borderRadius: '5px' }} />
-                                    <div style={{ flex: 1, marginLeft: '15px' }}>
-                                        <strong>Order #{order._id.substring(18)}</strong>
-                                        <div style={{ fontSize: '12px', color: '#888' }}>{new Date(order.createdAt).toDateString()}</div>
-                                    </div>
-                                    <div style={{ textAlign: 'right' }}>
-                                        <div style={{ fontWeight: 'bold', color: '#ff6a00' }}>${order.totalPrice.toFixed(2)}</div>
-                                        <span style={statusBadge}>{order.status}</span>
-                                    </div>
+                        <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
+                            <h3 className="text-lg font-black text-gray-800 mb-8 border-b pb-4">Order History</h3>
+                            {orders.length === 0 ? (
+                                <p className="text-center py-10 text-gray-400">No orders placed yet.</p>
+                            ) : (
+                                <div className="space-y-4">
+                                    {orders.map(order => (
+                                        <div key={order._id} className="flex items-center gap-4 p-4 rounded-2xl border border-gray-50 hover:bg-gray-50 transition-colors">
+                                            <img src={order.orderItems[0]?.pic} className="w-16 h-16 rounded-xl object-cover shadow-sm" alt="product" />
+                                            <div className="flex-1">
+                                                <div className="font-bold text-gray-800 text-sm">Order ID: #{order._id.substring(18).toUpperCase()}</div>
+                                                <div className="text-xs text-gray-400 mt-1">{new Date(order.createdAt).toDateString()}</div>
+                                            </div>
+                                            <div className="text-right">
+                                                <div className="font-black text-primary text-base">${order.totalPrice.toFixed(2)}</div>
+                                                <span className="inline-block mt-1 text-[10px] bg-green-50 text-green-600 px-3 py-1 rounded-full font-black uppercase tracking-widest">
+                                                    {order.status}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    ))}
                                 </div>
-                            ))}
+                            )}
                         </div>
                     )}
 
                     {/* Settings Tab */}
                     {activeTab === 'Settings' && (
-                        <div style={{ ...contentCard, maxWidth: '600px' }}>
-                            <h3>Update Profile</h3>
-                            <form onSubmit={handleUpdateProfile} style={formStyle}>
-                                <div style={inpGrp}><label>Full Name</label><input style={inp} type="text" value={profileData.name} onChange={e => setProfileData({ ...profileData, name: e.target.value })} /></div>
-                                <div style={inpGrp}><label>Phone Number</label><input style={inp} type="text" value={profileData.phone} onChange={e => setProfileData({ ...profileData, phone: e.target.value })} /></div>
-                                <div style={inpGrp}><label>Email Address</label><input style={inp} type="email" value={profileData.email} onChange={e => setProfileData({ ...profileData, email: e.target.value })} /></div>
-                                <button type="submit" style={saveBtn}>Save Changes</button>
+                        <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 max-w-2xl mx-auto lg:mx-0">
+                            <h3 className="text-lg font-black text-gray-800 mb-8">Account Settings</h3>
+                            <form onSubmit={handleUpdateProfile} className="space-y-5">
+                                <div className="space-y-2">
+                                    <label className="text-xs font-black text-gray-400 uppercase ml-1">Full Name</label>
+                                    <input className="w-full p-4 rounded-2xl border border-gray-200 outline-none focus:border-primary transition-all font-medium" type="text" value={profileData.name} onChange={e => setProfileData({ ...profileData, name: e.target.value })} />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="text-xs font-black text-gray-400 uppercase ml-1">Phone Number</label>
+                                    <input className="w-full p-4 rounded-2xl border border-gray-200 outline-none focus:border-primary transition-all font-medium" type="text" value={profileData.phone} onChange={e => setProfileData({ ...profileData, phone: e.target.value })} />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="text-xs font-black text-gray-400 uppercase ml-1">Email Address</label>
+                                    <input className="w-full p-4 rounded-2xl border border-gray-200 outline-none focus:border-primary transition-all font-medium" type="email" value={profileData.email} onChange={e => setProfileData({ ...profileData, email: e.target.value })} />
+                                </div>
+                                <button type="submit" className="w-full bg-primary text-white py-4 rounded-2xl font-black text-base shadow-lg shadow-orange-200 hover:bg-orange-600 transition-all active:scale-95 uppercase tracking-tighter">
+                                    Save Profile Changes
+                                </button>
                             </form>
                         </div>
                     )}
 
-                    {/* Placeholder Tabs for Other Menus */}
+                    {/* Maintenance Placeholder */}
                     {['Payments', 'QC', 'Support', 'Points', 'Delivery', 'Refunds'].includes(activeTab) && (
-                        <div style={contentCard}>
-                            <h3>{activeTab} Section</h3>
-                            <div style={{ textAlign: 'center', padding: '60px' }}>
-                                <div style={{ fontSize: '40px', marginBottom: '10px' }}>🏗️</div>
-                                <p>The <strong>{activeTab}</strong> module is under maintenance. <br /> This feature will be available soon in YouvaBD.</p>
-                            </div>
+                        <div className="bg-white p-12 rounded-3xl shadow-sm border border-gray-100 text-center">
+                            <div className="text-6xl mb-6 animate-bounce">🏗️</div>
+                            <h3 className="text-xl font-black text-gray-800 mb-2 uppercase">{activeTab} Section</h3>
+                            <p className="text-gray-400">This module is currently under maintenance. <br /> Check back soon!</p>
                         </div>
                     )}
                 </div>
 
                 {/* --- ৩. রাইট সাইডবার (Account Manager) --- */}
-                <div style={{ flex: 1 }}>
-                    <div style={managerCard}>
-                        <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" width="70" style={{ borderRadius: '50%', border: '3px solid #f0f0f0' }} alt="" />
-                        <h4 style={{ margin: '15px 0 5px 0' }}>Your Account Manager</h4>
-                        <div style={{ background: '#ff6a00', color: '#fff', padding: '2px 10px', borderRadius: '10px', fontSize: '11px', display: 'inline-block' }}>Available</div>
-                        <p style={{ fontSize: '12px', color: '#666', marginTop: '15px', lineHeight: '1.6' }}>Hi {user?.name}, I am your personal account manager. If you need any help with your 1688 orders, please contact me.</p>
-                        <button style={callBtn}>📞 Contact Manager</button>
+                <div className="flex-1">
+                    <div className="bg-white p-8 rounded-3xl shadow-xl border border-gray-50 text-center sticky top-24">
+                        <div className="relative inline-block">
+                            <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" className="w-20 h-20 rounded-full border-4 border-gray-50 mx-auto shadow-sm" alt="Manager" />
+                            <div className="absolute bottom-1 right-1 w-4 h-4 bg-green-500 border-2 border-white rounded-full"></div>
+                        </div>
+                        <h4 className="mt-4 font-black text-gray-800">Your Account Manager</h4>
+                        <div className="mt-2 text-[10px] bg-primary/10 text-primary px-3 py-1 rounded-full font-black inline-block uppercase tracking-widest">Available Now</div>
+                        <p className="text-xs text-gray-500 mt-4 leading-relaxed">Hi <strong>{user?.name?.split(' ')[0]}</strong>, I'm here to help you with your 1688 product sourcing and shipping questions.</p>
+                        <button className="w-full py-4 mt-6 bg-secondary text-white rounded-2xl font-black text-sm shadow-lg shadow-cyan-900/20 hover:bg-opacity-90 transition-all active:scale-95 flex items-center justify-center gap-2">
+                            <span>📞</span> Contact Manager
+                        </button>
                     </div>
                 </div>
 
@@ -176,26 +213,14 @@ const Dashboard = () => {
     );
 };
 
-// --- Styles ---
-const topNavSection = { backgroundColor: '#fff', borderBottom: '1px solid #eee' };
-const avatar = { width: '65px', height: '65px', background: '#e0e0e0', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '24px', fontWeight: 'bold', color: '#666' };
-const pointsBadge = { display: 'inline-block', background: '#fff7e6', color: '#ff6a00', padding: '2px 12px', borderRadius: '15px', fontSize: '12px', border: '1px solid #ffe5b4' };
-const iconNav = { display: 'flex', gap: '5px' };
-const navIconBox = { display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '10px 15px', borderRadius: '10px', cursor: 'pointer', transition: '0.3s' };
-const contentCard = { background: '#fff', padding: '30px', borderRadius: '12px', boxShadow: '0 4px 15px rgba(0,0,0,0.05)', marginTop: '15px' };
-const orderRow = { display: 'flex', alignItems: 'center', padding: '15px 0', borderBottom: '1px solid #f9f9f9' };
-const statusBadge = { fontSize: '10px', background: '#e8f5e9', color: '#2e7d32', padding: '3px 10px', borderRadius: '12px', fontWeight: 'bold' };
-const formStyle = { display: 'flex', flexDirection: 'column', gap: '15px', marginTop: '20px' };
-const inpGrp = { display: 'flex', flexDirection: 'column', gap: '5px' };
-const inp = { padding: '12px', borderRadius: '6px', border: '1px solid #ddd' };
-const saveBtn = { padding: '15px', background: '#ff6a00', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer' };
-const managerCard = { background: '#fff', padding: '30px', borderRadius: '15px', textAlign: 'center', boxShadow: '0 4px 20px rgba(0,0,0,0.05)' };
-const callBtn = { width: '100%', padding: '12px', marginTop: '20px', background: '#008296', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer' };
-
-const StatCard = ({ label, value, color }) => (
-    <div style={{ background: '#fff', padding: '25px', borderRadius: '15px', boxShadow: '0 4px 15px rgba(0,0,0,0.03)', borderLeft: `6px solid ${color}` }}>
-        <p style={{ margin: 0, color: '#888', fontSize: '14px', textTransform: 'uppercase' }}>{label}</p>
-        <h2 style={{ margin: '10px 0 0 0', fontSize: '32px' }}>{value}</h2>
+// --- সাব কম্পোনেন্ট: স্ট্যাটাস কার্ড (Tailwind Version) ---
+const StatCard = ({ label, value, color, icon }) => (
+    <div className={`bg-white p-6 rounded-3xl shadow-sm border-l-8 ${color} flex justify-between items-center group hover:shadow-md transition-shadow`}>
+        <div>
+            <p className="text-xs font-black text-gray-400 uppercase tracking-widest">{label}</p>
+            <h2 className="text-4xl font-black text-gray-800 mt-1">{value}</h2>
+        </div>
+        <div className="text-3xl grayscale group-hover:grayscale-0 transition-all">{icon}</div>
     </div>
 );
 

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { useDispatch } from 'react-redux'; // Redux Dispatcher
-import { addToCart } from '../../store/cartSlice'; // Cart Action
+import { useDispatch } from 'react-redux';
+import { addToCart } from '../../store/cartSlice';
 import { translateChinese } from '../../utils/helpers';
 
 const SkuTable = ({ skus, productInfo }) => {
@@ -8,7 +8,7 @@ const SkuTable = ({ skus, productInfo }) => {
     const dispatch = useDispatch();
 
     if (!skus || skus.length === 0) {
-        return <p style={{ padding: '20px', color: '#888' }}>No variations found.</p>;
+        return <div className="p-10 text-center text-gray-400 font-bold uppercase tracking-widest text-xs">No variations found.</div>;
     }
 
     const handleQtyChange = (id, delta, stock) => {
@@ -19,7 +19,6 @@ const SkuTable = ({ skus, productInfo }) => {
         });
     };
 
-    // --- টোটাল ক্যালকুলেশন লজিক ---
     let totalItems = 0;
     let totalUSD = 0;
 
@@ -30,7 +29,6 @@ const SkuTable = ({ skus, productInfo }) => {
         totalUSD += (qty * unitPrice);
     });
 
-    // --- কার্টে যোগ করার ফাংশন ---
     const handleAddToCart = () => {
         const selectedItems = skus
             .filter(sku => quantities[sku.Id] > 0)
@@ -45,104 +43,92 @@ const SkuTable = ({ skus, productInfo }) => {
             }));
 
         if (selectedItems.length > 0) {
-            dispatch(addToCart(selectedItems)); // রেডক্স স্টোরে পাঠানো হচ্ছে
-            alert("Success! " + selectedItems.length + " variation(s) added to cart.");
-            setQuantities({}); // কার্টে যোগ করার পর ইনপুটগুলো রিসেট করা
+            dispatch(addToCart(selectedItems));
+            alert("Success! Added to cart.");
+            setQuantities({});
         } else {
-            alert("Please select at least one item quantity first!");
+            alert("Please select at least one quantity!");
         }
     };
 
     return (
-        <div style={{ marginTop: '25px' }}>
-            <div style={{ border: '1px solid #eee', borderRadius: '8px', overflow: 'hidden', backgroundColor: '#fff', boxShadow: '0 2px 8px rgba(0,0,0,0.05)' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
-                    <thead>
-                        <tr style={{ background: '#fafafa', borderBottom: '2px solid #eee', color: '#666' }}>
-                            <th style={{ padding: '12px 15px', textAlign: 'left' }}>Color / Size</th>
-                            <th style={{ padding: '12px 15px', textAlign: 'center' }}>Unit Price</th>
-                            <th style={{ padding: '12px 15px', textAlign: 'center' }}>Quantity</th>
-                            <th style={{ padding: '12px 15px', textAlign: 'right' }}>Subtotal</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {skus.map((sku) => {
-                            const variationName = translateChinese(sku.Configurators?.map(c => c.Value || c.Vid || c.OriginalValue).join(" / "));
-                            const skuId = sku.Id;
-                            const stock = sku.Quantity;
-                            const unitPrice = parseFloat(sku.Price?.ConvertedPriceList?.Internal?.Price || sku.Price?.OriginalPrice || 0);
-                            const subTotal = (quantities[skuId] || 0) * unitPrice;
-                            const variationImg = sku.Configurators?.[0]?.ImageUrl;
+        <div className="mt-8">
+            <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm">
+                <div className="overflow-x-auto">
+                    <table className="w-full border-collapse">
+                        <thead>
+                            <tr className="bg-gray-50 border-b border-gray-100 text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                                <th className="p-4 text-left">Color / Size</th>
+                                <th className="p-4 text-center">Unit Price</th>
+                                <th className="p-4 text-center">Quantity</th>
+                                <th className="p-4 text-right">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {skus.map((sku) => {
+                                const variationName = translateChinese(sku.Configurators?.map(c => c.Value || c.Vid || c.OriginalValue).join(" / "));
+                                const skuId = sku.Id;
+                                const stock = sku.Quantity;
+                                const unitPrice = parseFloat(sku.Price?.ConvertedPriceList?.Internal?.Price || sku.Price?.OriginalPrice || 0);
+                                const subTotal = (quantities[skuId] || 0) * unitPrice;
+                                const variationImg = sku.Configurators?.[0]?.ImageUrl;
 
-                            return (
-                                <tr key={skuId} style={{ borderBottom: '1px solid #f5f5f5', backgroundColor: quantities[skuId] > 0 ? '#fffcf9' : '#fff' }}>
-                                    <td style={{ padding: '10px 15px' }}>
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                                            {variationImg && <img src={variationImg} width="35" height="35" style={{ borderRadius: '3px', objectFit: 'cover' }} alt="" />}
-                                            <div>
-                                                <div style={{ fontWeight: '600', color: '#333' }}>{variationName}</div>
-                                                <small style={{ color: '#999' }}>Stock: {stock}</small>
+                                return (
+                                    <tr key={skuId} className={`border-b border-gray-50 transition-colors ${quantities[skuId] > 0 ? 'bg-orange-50/30' : 'hover:bg-gray-50'}`}>
+                                        <td className="p-4">
+                                            <div className="flex items-center gap-3">
+                                                {variationImg && <img src={variationImg} className="w-10 h-10 rounded-lg object-cover shadow-sm border border-white" alt="v" />}
+                                                <div>
+                                                    <div className="text-xs font-bold text-gray-800">{variationName}</div>
+                                                    <div className="text-[10px] text-gray-400 font-medium">Stock: {stock}</div>
+                                                </div>
                                             </div>
-                                        </div>
-                                    </td>
-                                    <td style={{ textAlign: 'center', color: '#666', fontWeight: '500' }}>
-                                        ${unitPrice.toFixed(2)}
-                                    </td>
-                                    <td style={{ textAlign: 'center' }}>
-                                        <div style={{ display: 'inline-flex', alignItems: 'center', border: '1px solid #ddd', borderRadius: '4px', background: '#fff' }}>
-                                            <button onClick={() => handleQtyChange(skuId, -1, stock)} style={btnStyle}> - </button>
-                                            <span style={{ width: '35px', textAlign: 'center', fontWeight: 'bold' }}>{quantities[skuId] || 0}</span>
-                                            <button onClick={() => handleQtyChange(skuId, 1, stock)} style={{ ...btnStyle, color: '#ff6a00' }}> + </button>
-                                        </div>
-                                    </td>
-                                    <td style={{ padding: '10px 15px', textAlign: 'right', fontWeight: 'bold', color: quantities[skuId] > 0 ? '#ff6a00' : '#ccc' }}>
-                                        ${subTotal.toFixed(2)}
-                                    </td>
-                                </tr>
-                            );
-                        })}
-                    </tbody>
-                </table>
+                                        </td>
+                                        <td className="p-4 text-center text-xs font-bold text-gray-600">${unitPrice.toFixed(2)}</td>
+                                        <td className="p-4 text-center">
+                                            <div className="inline-flex items-center border border-gray-200 rounded-lg bg-white shadow-sm overflow-hidden h-8">
+                                                <button onClick={() => handleQtyChange(skuId, -1, stock)} className="px-3 bg-gray-50 hover:bg-gray-100 transition-colors text-lg font-medium">-</button>
+                                                <span className="w-8 text-center text-xs font-black text-gray-800">{quantities[skuId] || 0}</span>
+                                                <button onClick={() => handleQtyChange(skuId, 1, stock)} className="px-3 bg-gray-50 hover:bg-gray-100 transition-colors text-primary text-lg font-medium">+</button>
+                                            </div>
+                                        </td>
+                                        <td className="p-4 text-right font-black text-sm text-gray-800">
+                                            <span className={quantities[skuId] > 0 ? 'text-primary' : 'text-gray-300'}>
+                                                ${subTotal.toFixed(2)}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                );
+                            })}
+                        </tbody>
+                    </table>
+                </div>
 
-                {/* ফুটার সামারি */}
-                <div style={{ padding: '20px', backgroundColor: '#fdf7f2', borderTop: '2px solid #ff6a00', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <div style={{ color: '#555' }}>
-                        Total Selected Items: <strong style={{ color: '#333', fontSize: '16px' }}>{totalItems}</strong>
+                {/* Footer Summary Bar */}
+                <div className="p-5 bg-primary/5 border-t-2 border-primary flex justify-between items-center">
+                    <div className="text-xs font-black text-gray-500 uppercase tracking-widest">
+                        Total Items: <span className="text-gray-800 text-sm ml-1">{totalItems}</span>
                     </div>
-                    <div style={{ textAlign: 'right' }}>
-                        <span style={{ color: '#666', marginRight: '10px', fontSize: '14px' }}>Total Amount:</span>
-                        <span style={{ color: '#ff6a00', fontSize: '24px', fontWeight: '900' }}>
-                            ${totalUSD.toFixed(2)} <small style={{ fontSize: '12px' }}>USDT</small>
-                        </span>
+                    <div className="text-right">
+                        <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest mr-3">Grand Total:</span>
+                        <span className="text-2xl font-black text-primary leading-none">${totalUSD.toFixed(2)}</span>
                     </div>
                 </div>
             </div>
 
-            {/* 🔥 ADD TO CART BUTTON (SkyBuy Style) */}
+            {/* ADD TO CART BUTTON */}
             <button
                 onClick={handleAddToCart}
                 disabled={totalItems === 0}
-                style={{
-                    width: '100%',
-                    marginTop: '20px',
-                    padding: '16px',
-                    backgroundColor: totalItems > 0 ? '#ff6a00' : '#ccc',
-                    color: '#fff',
-                    border: 'none',
-                    borderRadius: '8px',
-                    fontSize: '18px',
-                    fontWeight: 'bold',
-                    cursor: totalItems > 0 ? 'pointer' : 'not-allowed',
-                    transition: '0.3s',
-                    boxShadow: '0 4px 15px rgba(255,106,0,0.3)'
-                }}
+                className={`w-full mt-6 py-5 rounded-2xl font-black text-lg shadow-xl uppercase tracking-tighter transition-all active:scale-95 ${totalItems > 0
+                    ? 'bg-primary text-white hover:bg-orange-600 shadow-orange-900/20'
+                    : 'bg-gray-200 text-gray-400 cursor-not-allowed shadow-none'
+                    }`}
             >
-                ADD TO CART (${totalUSD.toFixed(2)} USDT)
+                Add to Cart (${totalUSD.toFixed(2)} USDT)
             </button>
         </div>
     );
 };
-
-const btnStyle = { padding: '3px 10px', border: 'none', background: '#f0f0f0', cursor: 'pointer', fontSize: '16px' };
 
 export default SkuTable;

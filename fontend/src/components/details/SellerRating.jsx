@@ -1,31 +1,54 @@
 import React from 'react';
 
 const SellerRating = ({ vendor, score }) => {
-    const percentage = (score / 20) * 100; // ধরি ২০ এ স্কোর দেয়
+    // ২০ এ স্কোর ধরলে পারসেন্টেজ বের করা
+    const percentage = Math.min(100, Math.max(0, (score / 20) * 100));
+    const circumference = 2 * Math.PI * 35; // r=35 অনুযায়ী পরিধি
 
     return (
-        <div style={container}>
-            <div style={circleBox}>
-                <svg width="80" height="80">
-                    <circle cx="40" cy="40" r="35" stroke="#eee" strokeWidth="5" fill="none" />
-                    <circle cx="40" cy="40" r="35" stroke="#ff6a00" strokeWidth="5" fill="none"
-                        strokeDasharray={220} strokeDashoffset={220 - (220 * percentage) / 100}
-                        strokeLinecap="round" transform="rotate(-90 40 40)" />
+        <div className="flex flex-col sm:flex-row items-center gap-6 p-6 bg-white border border-gray-100 rounded-3xl shadow-sm mb-6 transition-hover hover:shadow-md">
+
+            {/* Circular Progress Bar Section */}
+            <div className="relative flex items-center justify-center">
+                <svg width="90" height="90" className="transform -rotate-90">
+                    {/* Background Circle */}
+                    <circle
+                        cx="45" cy="45" r="35"
+                        stroke="currentColor" strokeWidth="6"
+                        fill="transparent" className="text-gray-100"
+                    />
+                    {/* Progress Circle */}
+                    <circle
+                        cx="45" cy="45" r="35"
+                        stroke="currentColor" strokeWidth="6"
+                        fill="transparent"
+                        strokeDasharray={circumference}
+                        strokeDashoffset={circumference - (percentage / 100) * circumference}
+                        strokeLinecap="round"
+                        className="text-primary transition-all duration-1000 ease-out"
+                    />
                 </svg>
-                <div style={percentageText}>{Math.round(percentage)}%</div>
+                <div className="absolute flex flex-col items-center">
+                    <span className="text-lg font-black text-gray-800">{Math.round(percentage)}%</span>
+                </div>
             </div>
-            <div style={{ flex: 1 }}>
-                <h4 style={{ margin: 0 }}>Seller: {vendor}</h4>
-                <div style={{ color: '#ffb400', fontSize: '14px', margin: '5px 0' }}>⭐⭐⭐⭐⭐ 5/5</div>
-                <button style={visitBtn}>Visit Seller Store</button>
+
+            {/* Seller Text Info */}
+            <div className="flex-1 text-center sm:text-left">
+                <h4 className="text-sm font-black text-gray-400 uppercase tracking-widest">Global Supplier</h4>
+                <h2 className="text-lg font-bold text-gray-800 mt-1">{vendor}</h2>
+                <div className="flex items-center justify-center sm:justify-start gap-1 mt-2 text-yellow-500 font-bold">
+                    <span>⭐⭐⭐⭐⭐</span>
+                    <span className="text-xs text-gray-400 ml-2">5/5 Verified</span>
+                </div>
             </div>
+
+            {/* Visit Button */}
+            <button className="w-full sm:w-auto px-8 py-3 bg-secondary text-white rounded-2xl text-xs font-black uppercase tracking-widest hover:bg-opacity-90 shadow-lg shadow-cyan-900/10 transition-all active:scale-95">
+                Visit Store
+            </button>
         </div>
     );
 };
-
-const container = { display: 'flex', alignItems: 'center', gap: '20px', padding: '20px', border: '1px solid #eee', borderRadius: '8px', marginBottom: '20px', background: '#fff' };
-const circleBox = { position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' };
-const percentageText = { position: 'absolute', fontWeight: 'bold', fontSize: '16px', color: '#333' };
-const visitBtn = { padding: '6px 15px', background: '#008296', color: '#fff', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '12px' };
 
 export default SellerRating;

@@ -1,36 +1,54 @@
+import React from 'react';
+
 const Footer = () => {
     return (
-        <footer style={{ backgroundColor: '#1a1a1a', color: '#999', paddingTop: '60px', marginTop: '60px', borderTop: '4px solid #ff6a00' }}>
-            <div className="container" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '40px', paddingBottom: '40px' }}>
+        <footer className="bg-[#1a1a1a] text-gray-400 pt-16 mt-16 border-t-4 border-primary">
+            <div className="container grid grid-cols-1 md:grid-cols-3 gap-12 pb-12 px-4 md:px-0">
 
-                <div>
-                    <h3 style={{ color: '#fff', marginBottom: '20px' }}>Youva<span style={{ color: '#ff6a00' }}>BD</span></h3>
-                    <p style={{ fontSize: '14px', lineHeight: '1.6' }}>
+                {/* About Section */}
+                <div className="space-y-5">
+                    <h3 className="text-white text-2xl font-black tracking-tighter">
+                        Youva<span className="text-primary">BD</span>
+                    </h3>
+                    <p className="text-sm leading-relaxed">
                         YouvaBD is your trusted partner for importing goods from China's biggest marketplaces. We provide a seamless experience with prices in USDT and real-time data tracking.
                     </p>
                 </div>
 
+                {/* Quick Links */}
                 <div>
-                    <h4 style={{ color: '#fff', marginBottom: '20px' }}>Customer Service</h4>
-                    <ul style={{ listStyle: 'none', fontSize: '14px', lineHeight: '2.5', padding: 0 }}>
-                        <li style={{ cursor: 'pointer' }}>Track Order</li>
-                        <li style={{ cursor: 'pointer' }}>Shipping Rates</li>
-                        <li style={{ cursor: 'pointer' }}>USDT Payment Guide</li>
-                        <li style={{ cursor: 'pointer' }}>Contact Support</li>
+                    <h4 className="text-white font-bold mb-6 uppercase tracking-wider text-sm">Customer Service</h4>
+                    <ul className="space-y-3 text-sm list-none p-0">
+                        <li className="hover:text-primary cursor-pointer transition-colors">Track Order</li>
+                        <li className="hover:text-primary cursor-pointer transition-colors">Shipping Rates</li>
+                        <li className="hover:text-primary cursor-pointer transition-colors">USDT Payment Guide</li>
+                        <li className="hover:text-primary cursor-pointer transition-colors">Contact Support</li>
                     </ul>
                 </div>
 
+                {/* Contact Section */}
                 <div>
-                    <h4 style={{ color: '#fff', marginBottom: '20px' }}>Quick Contact</h4>
-                    <p style={{ fontSize: '14px', marginBottom: '10px' }}>📍 Dhaka Office: YouvaBD Tower, Banani</p>
-                    <p style={{ fontSize: '14px', marginBottom: '10px' }}>📞 +880 1XXX XXXXXX</p>
-                    <p style={{ fontSize: '14px' }}>📧 hello@youvabd.com</p>
+                    <h4 className="text-white font-bold mb-6 uppercase tracking-wider text-sm">Quick Contact</h4>
+                    <div className="space-y-4 text-sm">
+                        <p className="flex items-center gap-3">
+                            <span className="text-primary">📍</span> Dhaka Office: YouvaBD Tower, Banani
+                        </p>
+                        <p className="flex items-center gap-3">
+                            <span className="text-primary">📞</span> +880 1XXX XXXXXX
+                        </p>
+                        <p className="flex items-center gap-3">
+                            <span className="text-primary">📧</span> hello@youvabd.com
+                        </p>
+                    </div>
                 </div>
 
             </div>
 
-            <div style={{ backgroundColor: '#111', padding: '20px 0', textAlign: 'center', fontSize: '12px' }}>
-                <p>© {new Date().getFullYear()} YouvaBD Platform. Prices are calculated in USDT. All Rights Reserved.</p>
+            {/* Bottom Bar */}
+            <div className="bg-[#111] py-6 text-center text-[11px] md:text-xs font-medium border-t border-zinc-800">
+                <p className="tracking-wide">
+                    © {new Date().getFullYear()} YOUVABD PLATFORM. PRICES ARE CALCULATED IN USDT. ALL RIGHTS RESERVED.
+                </p>
             </div>
         </footer>
     );

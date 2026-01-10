@@ -19,80 +19,112 @@ const GeneralSettings = () => {
     const handleUpdate = async () => {
         try {
             await api.post('/admin/settings', settings, { headers: { Authorization: `Bearer ${token}` } });
-            alert("✅ Settings Updated Globally!");
+            alert("✅ Global Settings Updated Successfully!");
         } catch (err) { alert("Update failed"); }
     };
 
     return (
         <AdminLayout>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '30px' }}>
-                <h2 style={{ color: '#fff', margin: 0 }}>⚙️ Global Settings</h2>
-                <button onClick={handleUpdate} style={saveBtn}>SAVE ALL CHANGES</button>
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
+                <div>
+                    <h2 className="text-3xl font-black text-white tracking-tight">⚙️ Global <span className="text-primary">Settings</span></h2>
+                    <p className="text-zinc-500 text-sm mt-1">Configure your platform's pricing, shipping and API rules.</p>
+                </div>
+                <button
+                    onClick={handleUpdate}
+                    className="bg-primary hover:bg-orange-600 text-white font-black px-8 py-4 rounded-2xl shadow-xl shadow-orange-900/20 transition-all active:scale-95 uppercase tracking-widest text-xs"
+                >
+                    Save All Changes
+                </button>
             </div>
 
-            <div style={container}>
+            <div className="space-y-8 max-w-5xl">
 
-                {/* Section 1: Pricing & Conversion */}
-                <div style={sectionCard}>
-                    <h4 style={sectionTitle}>💰 Pricing & Currency</h4>
-                    <div style={grid}>
-                        <div style={group}><label style={label}>USDT to BDT Rate</label><input type="number" value={settings.usdtToBdt || ''} onChange={e => setSettings({ ...settings, usdtToBdt: e.target.value })} style={darkInp} /></div>
-                        <div style={group}><label style={label}>Profit Margin (%)</label><input type="number" value={settings.profitMargin || ''} onChange={e => setSettings({ ...settings, profitMargin: e.target.value })} style={darkInp} /></div>
-                        <div style={group}><label style={label}>Fixed Service Charge</label><input type="number" value={settings.serviceCharge || ''} onChange={e => setSettings({ ...settings, serviceCharge: e.target.value })} style={darkInp} /></div>
+                {/* Section 1: Pricing */}
+                <div className="bg-zinc-900 border border-zinc-800 p-8 rounded-3xl shadow-2xl">
+                    <h4 className="text-primary font-black uppercase tracking-[0.2em] text-xs mb-8 flex items-center gap-2">
+                        <span className="w-2 h-2 bg-primary rounded-full"></span> Pricing & Currency
+                    </h4>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <div className="space-y-2">
+                            <label className="text-[10px] font-black text-zinc-500 uppercase tracking-widest ml-1">USDT to BDT Rate</label>
+                            <input type="number" value={settings.usdtToBdt || ''} onChange={e => setSettings({ ...settings, usdtToBdt: e.target.value })} className="dark-input" />
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-[10px] font-black text-zinc-500 uppercase tracking-widest ml-1">Profit Margin (%)</label>
+                            <input type="number" value={settings.profitMargin || ''} onChange={e => setSettings({ ...settings, profitMargin: e.target.value })} className="dark-input" />
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-[10px] font-black text-zinc-500 uppercase tracking-widest ml-1">Fixed Service Charge</label>
+                            <input type="number" value={settings.serviceCharge || ''} onChange={e => setSettings({ ...settings, serviceCharge: e.target.value })} className="dark-input" />
+                        </div>
                     </div>
                 </div>
 
-                {/* Section 2: Shipping Options */}
-                <div style={sectionCard}>
-                    <h4 style={sectionTitle}>🚚 Shipping Methods</h4>
-                    <div style={grid}>
-                        <div style={group}><label style={label}>Air Rate (Per KG)</label><input type="number" value={settings.shippingRateAir || ''} onChange={e => setSettings({ ...settings, shippingRateAir: e.target.value })} style={darkInp} /></div>
-                        <div style={group}><label style={label}>Air Delivery Text</label><input type="text" value={settings.shippingTextAir || ''} onChange={e => setSettings({ ...settings, shippingTextAir: e.target.value })} style={darkInp} /></div>
-                        <div style={group}><label style={label}>Sea Rate (Per KG)</label><input type="number" value={settings.shippingRateSea || ''} onChange={e => setSettings({ ...settings, shippingRateSea: e.target.value })} style={darkInp} /></div>
-                        <div style={group}><label style={label}>Sea Delivery Text</label><input type="text" value={settings.shippingTextSea || ''} onChange={e => setSettings({ ...settings, shippingTextSea: e.target.value })} style={darkInp} /></div>
+                {/* Section 2: Shipping */}
+                <div className="bg-zinc-900 border border-zinc-800 p-8 rounded-3xl shadow-2xl">
+                    <h4 className="text-primary font-black uppercase tracking-[0.2em] text-xs mb-8 flex items-center gap-2">
+                        <span className="w-2 h-2 bg-primary rounded-full"></span> Shipping Configuration
+                    </h4>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div className="space-y-2">
+                            <label className="text-[10px] font-black text-zinc-500 uppercase tracking-widest ml-1">Air Rate (Per KG)</label>
+                            <input type="number" value={settings.shippingRateAir || ''} onChange={e => setSettings({ ...settings, shippingRateAir: e.target.value })} className="dark-input" />
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-[10px] font-black text-zinc-500 uppercase tracking-widest ml-1">Air Delivery Info</label>
+                            <input type="text" value={settings.shippingTextAir || ''} onChange={e => setSettings({ ...settings, shippingTextAir: e.target.value })} className="dark-input" />
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-[10px] font-black text-zinc-500 uppercase tracking-widest ml-1">Sea Rate (Per KG)</label>
+                            <input type="number" value={settings.shippingRateSea || ''} onChange={e => setSettings({ ...settings, shippingRateSea: e.target.value })} className="dark-input" />
+                        </div>
+                        <div className="space-y-2">
+                            <label className="text-[10px] font-black text-zinc-500 uppercase tracking-widest ml-1">Sea Delivery Info</label>
+                            <input type="text" value={settings.shippingTextSea || ''} onChange={e => setSettings({ ...settings, shippingTextSea: e.target.value })} className="dark-input" />
+                        </div>
                     </div>
                 </div>
 
-                {/* Section 3: Contact Info */}
-                <div style={sectionCard}>
-                    <h4 style={sectionTitle}>📞 Contact Information</h4>
-                    <div style={grid}>
-                        <div style={group}><label style={label}>Support Phone</label><input type="text" value={settings.contactPhone || ''} onChange={e => setSettings({ ...settings, contactPhone: e.target.value })} style={darkInp} /></div>
-                        <div style={group}><label style={label}>Support Email</label><input type="email" value={settings.contactEmail || ''} onChange={e => setSettings({ ...settings, contactEmail: e.target.value })} style={darkInp} /></div>
-                        <div style={{ ...group, gridColumn: 'span 2' }}><label style={label}>Office Address</label><input type="text" value={settings.siteAddress || ''} onChange={e => setSettings({ ...settings, siteAddress: e.target.value })} style={darkInp} /></div>
+                {/* Section 3: Contact & API */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div className="bg-zinc-900 border border-zinc-800 p-8 rounded-3xl">
+                        <h4 className="text-primary font-black uppercase tracking-[0.2em] text-xs mb-8">📞 Contact Info</h4>
+                        <div className="space-y-6">
+                            <input type="text" placeholder="Support Phone" value={settings.contactPhone || ''} onChange={e => setSettings({ ...settings, contactPhone: e.target.value })} className="dark-input" />
+                            <input type="email" placeholder="Support Email" value={settings.contactEmail || ''} onChange={e => setSettings({ ...settings, contactEmail: e.target.value })} className="dark-input" />
+                        </div>
                     </div>
-                </div>
-
-                {/* Section 4: API Credentials */}
-                <div style={sectionCard}>
-                    <h4 style={sectionTitle}>🔑 API Configuration</h4>
-                    <div style={group}>
-                        <label style={label}>RapidAPI Key (Sixteen88)</label>
-                        <input type="password" value={settings.rapidApiKey || ''} onChange={e => setSettings({ ...settings, rapidApiKey: e.target.value })} style={darkInp} />
+                    <div className="bg-zinc-900 border border-zinc-800 p-8 rounded-3xl">
+                        <h4 className="text-primary font-black uppercase tracking-[0.2em] text-xs mb-8">🔑 API Access</h4>
+                        <div className="space-y-6">
+                            <input type="password" placeholder="RapidAPI Key" value={settings.rapidApiKey || ''} onChange={e => setSettings({ ...settings, rapidApiKey: e.target.value })} className="dark-input" />
+                            <p className="text-[10px] text-zinc-500 font-bold uppercase italic">* Never share this key with anyone.</p>
+                        </div>
                     </div>
                 </div>
 
             </div>
+
+            <style>{`
+                .dark-input {
+                    width: 100%;
+                    padding: 14px;
+                    background-color: #000;
+                    border: 1px solid #27272a;
+                    border-radius: 12px;
+                    color: #fff;
+                    font-size: 14px;
+                    outline: none;
+                    transition: all 0.3s ease;
+                }
+                .dark-input:focus {
+                    border-color: #ff6a00;
+                    box-shadow: 0 0 0 4px rgba(255, 106, 0, 0.1);
+                }
+            `}</style>
         </AdminLayout>
     );
 };
-
-// --- Styles ---
-const container = { display: 'flex', flexDirection: 'column', gap: '25px', paddingBottom: '50px' };
-const sectionCard = { background: '#111', padding: '30px', borderRadius: '12px', border: '1px solid #222' };
-const sectionTitle = { color: '#ff6a00', marginBottom: '20px', fontSize: '16px', borderBottom: '1px solid #222', paddingBottom: '10px' };
-const grid = { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' };
-const group = { display: 'flex', flexDirection: 'column', gap: '8px' };
-const label = { fontSize: '11px', color: '#666', fontWeight: 'bold', textTransform: 'uppercase' };
-const darkInp = {
-    padding: '12px',
-    background: '#1a1a1a', // নিশ্চিত ডার্ক ব্যাকগ্রাউন্ড
-    border: '1px solid #333',
-    borderRadius: '6px',
-    color: '#fff',
-    fontSize: '14px',
-    outline: 'none'
-};
-const saveBtn = { padding: '12px 30px', background: '#ff6a00', color: '#fff', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer' };
 
 export default GeneralSettings;

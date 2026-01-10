@@ -15,6 +15,7 @@ exports.register = async (req, res) => {
     } catch (error) { res.status(500).json({ error: "Registration failed" }); }
 };
 
+// login ফাংশনটি এভাবে আপডেট করুন:
 exports.login = async (req, res) => {
     const { email, password } = req.body;
     try {
@@ -24,13 +25,19 @@ exports.login = async (req, res) => {
         const isMatch = await bcrypt.compare(password, user.password);
         if (!isMatch) return res.status(400).json({ error: "Wrong password" });
 
-        const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET || 'secret', { expiresIn: '7d' });
+        // 🔥 এখানে 'role' অবশ্যই যোগ করতে হবে
+        const token = jwt.sign(
+            { id: user._id, role: user.role }, // role যোগ করা হলো
+            process.env.JWT_SECRET || 'secret',
+            { expiresIn: '7d' }
+        );
+
         res.json({
             token,
             user: {
                 name: user.name,
                 email: user.email,
-                role: user.role
+                role: user.role // ফ্রন্টএন্ডের জন্য
             }
         });
     } catch (error) { res.status(500).json({ error: "Login failed" }); }

@@ -1,62 +1,97 @@
-/* index.css */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* --- ১. কাস্টম বেস স্টাইল --- */
+@layer base {
+  * {
+    @apply m-0 p-0 box-border;
+  }
+  body, html {
+    @apply w-full h-full font-sans bg-[#f7f7f7] antialiased;
+    font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  #root {
+    @apply w-full;
+  }
 }
 
-body, html {
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  font-family: 'Inter', sans-serif;
-  background-color: #f7f7f7;
-  -webkit-font-smoothing: antialiased;
+/* --- ২. কাস্টম কম্পোনেন্টস (Reusable Classes) --- */
+@layer components {
+  /* মেইন কন্টেইনার */
+  .container {
+    @apply w-full max-w-[1320px] mx-auto px-4;
+  }
+
+  /* অরেঞ্জ বাটন */
+  .btn-primary {
+    @apply bg-primary text-white font-bold py-3 px-6 rounded-lg hover:bg-orange-600 transition-all duration-300 disabled:bg-gray-300 disabled:cursor-not-allowed shadow-sm;
+  }
+
+  /* নীল বাটন (SkyShip Style) */
+  .btn-secondary {
+    @apply bg-secondary text-white font-bold py-3 px-6 rounded-lg hover:bg-opacity-90 transition-all duration-300;
+  }
+
+  /* প্রোডাক্ট কার্ড */
+  .card {
+    @apply bg-white border border-gray-100 rounded-xl shadow-sm hover:shadow-xl transition-all duration-300;
+  }
+
+  /* ইনপুট ফিল্ড */
+  .input-field {
+    @apply w-full p-3 bg-white border border-gray-300 rounded-lg outline-none focus:border-primary transition-all duration-200;
+  }
+
+  /* লোডিং স্পিনার */
+  .spinner {
+    @apply border-4 border-gray-200 border-t-primary rounded-full w-12 h-12 animate-spin mx-auto;
+  }
 }
 
-#root {
-  width: 100%;
+/* --- ৩. কাস্টম ইউটিলিটি এবং ফিক্স --- */
+@layer utilities {
+  /* ১৬৮৮ প্রোডাক্ট ডিসক্রিপশন ফিক্স (ইমেজ এবং টেবিল) */
+  .desc-container img {
+    max-width: 100% !important;
+    height: auto !important;
+    display: block;
+    margin: 15px auto !important;
+    border-radius: 4px;
+  }
+
+  .desc-container table {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 10px auto !important;
+    border-collapse: collapse;
+    overflow-x: auto;
+    display: block;
+  }
+
+  .desc-container table td {
+    @apply border border-gray-200 p-2;
+  }
+
+  /* কাস্টম স্ক্রলবার (SkyBuy Style) */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-gray-100;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-primary rounded-full;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-orange-600;
+  }
 }
 
-.container {
-  width: 100%;
-  max-width: 1320px; /* স্ট্যান্ডার্ড ল্যাপটপ স্ক্রিন সাইজ */
-  margin: 0 auto;
-  padding: 0 15px;
-}
-
-/* Scrollbar styling (SkyBuy style) */
-::-webkit-scrollbar {
-  width: 8px;
-}
-::-webkit-scrollbar-track {
-  background: #f1f1f1;
-}
-::-webkit-scrollbar-thumb {
-  background: #ff6a00;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #e65c00;
-}
-.desc-container img {
-  max-width: 100% !important;
-  height: auto !important;
-  display: block;
-  margin: 0 auto;
-}
-
-.desc-container table {
-  width: 100% !important;
-  margin: 0 auto;
-  border-collapse: collapse;
-}
-.desc-container img {
-  max-width: 100% !important;
-  height: auto !important;
-  display: block;
-  margin: 15px auto;
-}
-.desc-container table {
-  width: 100% !important;
-  overflow-x: auto;
+/* --- ৪. অতিরিক্ত এনিমেশন বা ইউটিলিটি --- */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }

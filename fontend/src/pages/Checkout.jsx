@@ -19,10 +19,10 @@ const Checkout = () => {
 
     const subTotal = cart.items.reduce((acc, item) => acc + item.price * item.qty, 0);
 
-    // ১. ডাইনামিক শিপিং মেথড রিড করা (কার্টের প্রথম আইটেম থেকে)
+    // ১. ডাইনামিক শিপিং মেথড রিড করা
     const selectedShipping = cart.items[0]?.shippingMethod === 'sea' ? 'By Sea (45-60 Days)' : 'By Air (12-15 Days)';
 
-    // ২. কুপন এপ্লাই ফাংশন (Example: YOUVA10 দিলে ১০ ডলার ডিসকাউন্ট)
+    // ২. কুপন এপ্লাই ফাংশন
     const applyCoupon = () => {
         if (coupon === 'YOUVA10') {
             setDiscount(10);
@@ -37,7 +37,7 @@ const Checkout = () => {
 
     const handlePlaceOrder = async (e) => {
         e.preventDefault();
-        if (!agreed) return alert("Please agree to terms.");
+        if (!agreed) return alert("Please agree to terms and conditions.");
         const token = localStorage.getItem('token');
         if (!token) return navigate('/login');
 
@@ -50,88 +50,129 @@ const Checkout = () => {
                 discount,
                 totalPrice,
                 paymentMethod,
-                shippingMethod: selectedShipping // ডাটাবেসে সেভ হবে
+                shippingMethod: selectedShipping
             };
 
             await api.post('/orders', orderData, { headers: { Authorization: `Bearer ${token}` } });
-            alert("🎉 Order Placed!");
+            alert("🎉 Congratulations! Your Order has been Placed!");
             dispatch(clearCart());
             navigate('/dashboard');
-        } catch (err) { alert("Checkout failed."); }
+        } catch (err) { alert("Checkout failed. Please check required fields."); }
     };
 
     return (
-        <div style={{ backgroundColor: '#f4f7f6', minHeight: '100vh', padding: '40px 0' }}>
-            <div className="container" style={{ display: 'flex', gap: '30px', flexWrap: 'wrap' }}>
+        <div className="bg-gray-50 min-h-screen py-10">
+            <div className="container max-w-[1320px] flex flex-col lg:flex-row gap-10">
 
-                {/* বাম পাশের ফরম (Receiver Info) */}
-                <div style={{ flex: 2, display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                    <div style={cardStyle}>
-                        <h3 style={sectionTitle}>1. Contact Information</h3>
-                        <input type="text" placeholder="Phone Number *" onChange={e => setFormData({ ...formData, phone: e.target.value })} style={inputStyle} />
+                {/* Left Side: Forms */}
+                <div className="flex-[2] space-y-6">
+
+                    {/* 1. Contact Info */}
+                    <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+                        <h3 className="text-sm font-black text-gray-400 uppercase tracking-widest mb-6 flex items-center gap-2">
+                            <span className="bg-primary text-white w-6 h-6 flex items-center justify-center rounded-full text-[10px]">1</span>
+                            Contact Information
+                        </h3>
+                        <input
+                            type="text" placeholder="Phone Number *"
+                            className="w-full p-4 rounded-xl border border-gray-200 outline-none focus:border-primary focus:ring-2 focus:ring-orange-50 transition-all text-sm font-medium"
+                            onChange={e => setFormData({ ...formData, phone: e.target.value })}
+                        />
                     </div>
 
-                    <div style={cardStyle}>
-                        <h3 style={sectionTitle}>2. Receiver Information</h3>
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginTop: '15px' }}>
-                            <input type="text" placeholder="Full Name *" onChange={e => setFormData({ ...formData, fullName: e.target.value })} style={inputStyle} />
-                            <input type="text" placeholder="Area / Street Address *" onChange={e => setFormData({ ...formData, address: e.target.value })} style={inputStyle} />
-                            <input type="text" placeholder="District / Town *" onChange={e => setFormData({ ...formData, city: e.target.value })} style={inputStyle} />
-                            <input type="text" placeholder="Postcode / ZIP *" onChange={e => setFormData({ ...formData, postCode: e.target.value })} style={inputStyle} />
+                    {/* 2. Receiver Info */}
+                    <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+                        <h3 className="text-sm font-black text-gray-400 uppercase tracking-widest mb-6 flex items-center gap-2">
+                            <span className="bg-primary text-white w-6 h-6 flex items-center justify-center rounded-full text-[10px]">2</span>
+                            Receiver Information
+                        </h3>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <input type="text" placeholder="Full Name *" className="w-full p-4 rounded-xl border border-gray-200 outline-none focus:border-primary transition-all text-sm" onChange={e => setFormData({ ...formData, fullName: e.target.value })} />
+                            <input type="text" placeholder="District / Town *" className="w-full p-4 rounded-xl border border-gray-200 outline-none focus:border-primary transition-all text-sm" onChange={e => setFormData({ ...formData, city: e.target.value })} />
+                            <input type="text" placeholder="Area / Street Address *" className="w-full p-4 rounded-xl border border-gray-200 outline-none focus:border-primary transition-all text-sm" onChange={e => setFormData({ ...formData, address: e.target.value })} />
+                            <input type="text" placeholder="Postcode / ZIP *" className="w-full p-4 rounded-xl border border-gray-200 outline-none focus:border-primary transition-all text-sm" onChange={e => setFormData({ ...formData, postCode: e.target.value })} />
                         </div>
                     </div>
 
-                    <div style={cardStyle}>
-                        <h3 style={sectionTitle}>3. Additional Note (Optional)</h3>
-                        <textarea placeholder="Order instructions..." onChange={e => setFormData({ ...formData, note: e.target.value })} style={{ ...inputStyle, height: '80px', paddingTop: '10px' }} />
+                    {/* 3. Note */}
+                    <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
+                        <h3 className="text-sm font-black text-gray-400 uppercase tracking-widest mb-6 flex items-center gap-2">
+                            <span className="bg-primary text-white w-6 h-6 flex items-center justify-center rounded-full text-[10px]">3</span>
+                            Additional Note (Optional)
+                        </h3>
+                        <textarea
+                            placeholder="Special instructions for our delivery team..."
+                            className="w-full p-4 rounded-xl border border-gray-200 outline-none focus:border-primary transition-all text-sm h-32 resize-none"
+                            onChange={e => setFormData({ ...formData, note: e.target.value })}
+                        />
                     </div>
                 </div>
 
-                {/* ডান পাশের সামারি (Price & Coupon) */}
-                <div style={{ flex: 1, minWidth: '320px' }}>
-                    <div style={{ ...cardStyle, position: 'sticky', top: '100px' }}>
-                        <h3 style={{ marginBottom: '20px' }}>Order Summary</h3>
+                {/* Right Side: Order Summary */}
+                <div className="flex-1 min-w-[350px]">
+                    <div className="bg-white p-8 rounded-2xl shadow-xl border border-gray-100 sticky top-24">
+                        <h3 className="text-lg font-black text-gray-800 mb-6">Order Summary</h3>
 
-                        <div style={summaryRow}><span>Subtotal:</span> <strong>${subTotal.toFixed(2)}</strong></div>
-
-                        {/* ডাইনামিক শিপিং টেক্সট */}
-                        <div style={summaryRow}>
-                            <span>Shipping Method:</span>
-                            <span style={{ color: '#008296', fontWeight: 'bold' }}>{selectedShipping}</span>
+                        <div className="space-y-4 mb-6">
+                            <div className="flex justify-between text-sm">
+                                <span className="text-gray-500 font-medium">Subtotal</span>
+                                <span className="font-bold text-gray-800">${subTotal.toFixed(2)}</span>
+                            </div>
+                            <div className="flex justify-between text-sm">
+                                <span className="text-gray-500 font-medium">Shipping Method</span>
+                                <span className="text-secondary font-black">{selectedShipping}</span>
+                            </div>
                         </div>
 
-                        {/* কুপন কোড সেকশন */}
-                        <div style={{ marginTop: '20px', padding: '15px', background: '#f9f9f9', borderRadius: '8px' }}>
-                            <label style={{ fontSize: '12px', color: '#666' }}>Have a coupon?</label>
-                            <div style={{ display: 'flex', gap: '5px', marginTop: '5px' }}>
-                                <input type="text" placeholder="Enter code" value={coupon} onChange={e => setCoupon(e.target.value)} style={{ ...inputStyle, padding: '8px' }} />
-                                <button onClick={applyCoupon} style={applyBtn}>APPLY</button>
+                        {/* Coupon Code */}
+                        <div className="bg-gray-50 p-4 rounded-xl mb-6 border border-dashed border-gray-300">
+                            <label className="text-[10px] font-black text-gray-400 uppercase mb-2 block">Promo Code</label>
+                            <div className="flex gap-2">
+                                <input
+                                    type="text" placeholder="Enter code" value={coupon}
+                                    className="flex-1 p-2 rounded-lg border border-gray-200 outline-none text-xs"
+                                    onChange={e => setCoupon(e.target.value)}
+                                />
+                                <button onClick={applyCoupon} className="bg-gray-800 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-black transition-colors">APPLY</button>
                             </div>
                         </div>
 
                         {discount > 0 && (
-                            <div style={{ ...summaryRow, marginTop: '15px', color: 'green' }}>
-                                <span>Discount:</span> <strong>-${discount.toFixed(2)}</strong>
+                            <div className="flex justify-between text-sm text-green-600 font-bold mb-4 bg-green-50 p-3 rounded-lg border border-green-100">
+                                <span>Coupon Discount</span>
+                                <span>-${discount.toFixed(2)}</span>
                             </div>
                         )}
 
-                        <hr style={hrStyle} />
-                        <div style={{ ...summaryRow, fontSize: '22px', color: '#ff6a00' }}>
-                            <span>Total:</span> <strong>${totalPrice.toFixed(2)}</strong>
+                        <hr className="border-gray-100 mb-6" />
+
+                        <div className="flex justify-between items-center mb-8">
+                            <span className="text-gray-800 font-black">Final Total</span>
+                            <span className="text-3xl font-black text-primary leading-none">${totalPrice.toFixed(2)}</span>
                         </div>
 
-                        {/* পেমেন্ট মেথড */}
-                        <div style={{ marginTop: '20px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                            <label style={payLabel}><input type="radio" checked={paymentMethod === 'card'} onChange={() => setPaymentMethod('card')} /> Credit/Debit Card 💳</label>
-                            <label style={payLabel}><input type="radio" checked={paymentMethod === 'cod'} onChange={() => setPaymentMethod('cod')} /> Cash on Delivery 🚚</label>
+                        {/* Payment Selection */}
+                        <div className="space-y-3 mb-8">
+                            <label className={`flex items-center gap-4 p-4 rounded-xl border-2 cursor-pointer transition-all ${paymentMethod === 'card' ? 'border-primary bg-orange-50/50' : 'border-gray-100 hover:border-gray-200'}`}>
+                                <input type="radio" className="accent-primary w-4 h-4" checked={paymentMethod === 'card'} onChange={() => setPaymentMethod('card')} />
+                                <div className="flex-1 font-bold text-sm text-gray-700">Credit / Debit Card <span className="ml-2">💳</span></div>
+                            </label>
+                            <label className={`flex items-center gap-4 p-4 rounded-xl border-2 cursor-pointer transition-all ${paymentMethod === 'cod' ? 'border-primary bg-orange-50/50' : 'border-gray-100 hover:border-gray-200'}`}>
+                                <input type="radio" className="accent-primary w-4 h-4" checked={paymentMethod === 'cod'} onChange={() => setPaymentMethod('cod')} />
+                                <div className="flex-1 font-bold text-sm text-gray-700">Cash on Delivery <span className="ml-2">🚚</span></div>
+                            </label>
                         </div>
 
-                        <div style={{ marginTop: '20px', display: 'flex', gap: '10px' }}>
-                            <input type="checkbox" checked={agreed} onChange={() => setAgreed(!agreed)} />
-                            <small>I agree to terms and conditions *</small>
+                        <div className="flex gap-3 mb-6">
+                            <input type="checkbox" className="accent-primary mt-1" checked={agreed} onChange={() => setAgreed(!agreed)} />
+                            <p className="text-[11px] text-gray-400 leading-tight">
+                                I agree to the <span className="text-primary underline cursor-pointer">Terms & Conditions</span> and refund policy of YouvaBD.
+                            </p>
                         </div>
 
-                        <button onClick={handlePlaceOrder} style={confirmBtn}>PLACE ORDER</button>
+                        <button onClick={handlePlaceOrder} className="w-full bg-primary text-white py-5 rounded-2xl font-black text-lg shadow-xl shadow-orange-200 hover:bg-orange-600 transition-all active:scale-95 uppercase tracking-tighter">
+                            Confirm Order
+                        </button>
                     </div>
                 </div>
 
@@ -139,15 +180,5 @@ const Checkout = () => {
         </div>
     );
 };
-
-// --- Styles ---
-const cardStyle = { background: '#fff', padding: '25px', borderRadius: '10px', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', border: '1px solid #eee' };
-const sectionTitle = { fontSize: '15px', fontWeight: 'bold', textTransform: 'uppercase', color: '#333', borderBottom: '1px solid #f1f5f9', paddingBottom: '10px' };
-const inputStyle = { width: '100%', padding: '12px', borderRadius: '6px', border: '1px solid #ddd', outline: 'none', fontSize: '14px' };
-const summaryRow = { display: 'flex', justifyContent: 'space-between', marginBottom: '12px', fontSize: '14px' };
-const hrStyle = { border: 'none', borderTop: '1px solid #eee', margin: '15px 0' };
-const payLabel = { display: 'flex', alignItems: 'center', gap: '10px', fontSize: '13px', cursor: 'pointer', padding: '10px', background: '#f8fafc', borderRadius: '6px' };
-const applyBtn = { padding: '0 15px', background: '#333', color: '#fff', border: 'none', borderRadius: '5px', cursor: 'pointer', fontSize: '12px' };
-const confirmBtn = { width: '100%', marginTop: '20px', padding: '15px', background: '#ff6a00', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer' };
 
 export default Checkout;

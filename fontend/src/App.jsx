@@ -13,18 +13,23 @@ import Dashboard from './pages/Dashboard';
 import AdminRoute from './components/admin/AdminRoute';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import GeneralSettings from './pages/admin/GeneralSettings';
-import BannerManager from './pages/admin/BannerManager'; // নতুন ফাইল
+import BannerManager from './pages/admin/BannerManager';
 
-const LayoutWrapper = ({ children, setQuery }) => {
+const LayoutWrapper = ({ children, setQuery, setProducts, setLoading, setIsImageSearch }) => {
   const location = useLocation();
   const isAdminPath = location.pathname.startsWith('/admin');
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
-      {!isAdminPath && <Header onSearch={setQuery} />}
-      <main style={{ flex: 1 }}>
-        {children}
-      </main>
+      {!isAdminPath && (
+        <Header
+          onSearch={setQuery}
+          setProducts={setProducts}
+          setLoading={setLoading}
+          setIsImageSearch={setIsImageSearch} // এটি পাস করা হলো
+        />
+      )}
+      <main style={{ flex: 1 }}>{children}</main>
       {!isAdminPath && <Footer />}
     </div>
   );
@@ -40,6 +45,9 @@ function App() {
   const [maxPrice, setMaxPrice] = useState('');
   const [minVol, setMinVol] = useState('0');
 
+  // 🔥 নতুন স্টেট: ইমেজ সার্চ কিনা তা ট্র্যাক করার জন্য
+  const [isImageSearch, setIsImageSearch] = useState(false);
+
   const fetchData = useCallback(async (q, s, min, max, vol) => {
     const activeQuery = q || "trending";
     setLoading(true);
@@ -49,13 +57,22 @@ function App() {
         params: { q: activeQuery, sort: s, min: min, max: max, minVol: vol }
       });
       setProducts(res.data);
-    } catch (err) { setError("Failed to fetch data."); }
-    finally { setLoading(false); }
+    } catch (err) {
+      setError("Backend connection failed.");
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
+    // 🔥 যদি এটি ইমেজ সার্চ হয়, তবে টেক্সট সার্চ স্কিপ করো
+    if (isImageSearch) {
+      setIsImageSearch(false); // পরবর্তী সার্চের জন্য রিসেট করো
+      return;
+    }
+
     fetchData(query, sort, minPrice, maxPrice, minVol);
-  }, [query, sort, minPrice, maxPrice, minVol, fetchData]);
+  }, [query, sort, minPrice, maxPrice, minVol, fetchData]); // isImageSearch এখানে দরকার নেই
 
   const handlePriceFilter = (min, max, vol) => {
     setMinPrice(min);
@@ -66,7 +83,12 @@ function App() {
 
   return (
     <Router>
-      <LayoutWrapper setQuery={setQuery}>
+      <LayoutWrapper
+        setQuery={setQuery}
+        setProducts={setProducts}
+        setLoading={setLoading}
+        setIsImageSearch={setIsImageSearch}
+      >
         <Routes>
           <Route path="/" element={<Home products={products} loading={loading} error={error} setSort={setSort} onPriceFilter={handlePriceFilter} currentSort={sort} onSearch={setQuery} query={query} />} />
           <Route path="/login" element={<Login />} />
@@ -75,8 +97,6 @@ function App() {
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/product/:id" element={<ProductDetails />} />
           <Route path="/dashboard" element={<Dashboard />} />
-
-          {/* অ্যাডমিন রুটস */}
           <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
           <Route path="/admin/settings" element={<AdminRoute><GeneralSettings /></AdminRoute>} />
           <Route path="/admin/banners" element={<AdminRoute><BannerManager /></AdminRoute>} />

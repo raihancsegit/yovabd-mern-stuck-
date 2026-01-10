@@ -2,7 +2,9 @@ const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
 const adminAuth = async (req, res, next) => {
-    // ১. টোকেন চেক করা (authMiddleware অলরেডি req.user সেট করলে শুধু রোল চেক করলেই হয়)
+    // টার্মিনালে চেক করার জন্য
+    console.log("Logged in user role:", req.user?.role);
+
     if (req.user && req.user.role === 'admin') {
         next();
     } else {

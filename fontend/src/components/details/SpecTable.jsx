@@ -1,18 +1,24 @@
 import React from 'react';
 
 const SpecTable = ({ attributes }) => {
-    if (!attributes || attributes.length === 0) return <p style={{ padding: '20px' }}>No specifications found.</p>;
+    if (!attributes || attributes.length === 0) {
+        return <div className="p-10 text-center text-gray-400 font-bold uppercase tracking-widest text-xs">No specifications found.</div>;
+    }
 
     return (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1px', background: '#eee', border: '1px solid #eee' }}>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-gray-200 border border-gray-200 rounded-xl overflow-hidden shadow-sm">
             {attributes.map((attr, i) => (
-                <div key={i} style={{ display: 'flex', background: '#fff', padding: '12px' }}>
-                    <div style={{ flex: 1, fontWeight: 'bold', color: '#666', fontSize: '13px' }}>{attr.PropertyName}</div>
-                    <div style={{ flex: 1.5, color: '#333', fontSize: '13px' }}>{attr.Value}</div>
+                <div key={i} className="flex bg-white p-4 hover:bg-gray-50 transition-colors">
+                    <div className="w-1/3 font-bold text-gray-500 text-[10px] md:text-xs uppercase tracking-wider flex items-center">
+                        {attr.PropertyName}
+                    </div>
+                    <div className="w-2/3 text-gray-800 text-sm font-semibold pl-4 border-l border-gray-50">
+                        {attr.Value}
+                    </div>
                 </div>
             ))}
         </div>
     );
 };
 
-export default SpecTable; // এই লাইনটি নিশ্চিত করুন
+export default SpecTable;

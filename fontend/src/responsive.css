@@ -1,0 +1,84 @@
+/* --- Global Container Fix --- */
+@media (max-width: 1024px) {
+    .container {
+        padding: 0 15px !important;
+        max-width: 100% !important;
+    }
+}
+
+/* --- Header Responsiveness --- */
+@media (max-width: 768px) {
+    .header-content {
+        flex-direction: column !important;
+        gap: 15px !important;
+        padding: 15px !important;
+    }
+    .search-container {
+        max-width: 100% !important;
+        margin: 0 !important;
+        width: 100% !important;
+    }
+    .nav-icons {
+        justify-content: space-around !important;
+        width: 100% !important;
+    }
+}
+
+/* --- Hero & Slider Section --- */
+@media (max-width: 768px) {
+    .hero-section {
+        flex-direction: column !important;
+        height: auto !important;
+    }
+    .category-sidebar {
+        display: none !important; /* মোবাইলে ক্যাটাগরি সাইডবার হাইড থাকবে */
+    }
+    .main-slider {
+        flex: 1 !important;
+        height: 250px !important;
+    }
+}
+
+/* --- Product Grid (Home) --- */
+@media (max-width: 768px) {
+    .product-grid {
+        grid-template-columns: repeat(2, 1fr) !important; /* মোবাইলে ২ কলাম */
+        gap: 10px !important;
+    }
+}
+
+/* --- Product Details Page --- */
+@media (max-width: 768px) {
+    .product-details-content {
+        flex-direction: column !important;
+    }
+    .details-left, .details-right, .details-sidebar {
+        flex: 1 !important;
+        min-width: 100% !important;
+    }
+    .spec-table {
+        grid-template-columns: 1fr !important; /* স্পেক টেবিল ১ কলাম */
+    }
+}
+
+/* --- Cart & Checkout --- */
+@media (max-width: 768px) {
+    .checkout-container, .cart-container {
+        flex-direction: column !important;
+    }
+    .cart-items-table {
+        display: block !important;
+        overflow-x: auto !important;
+    }
+}
+
+/* --- Admin Panel --- */
+@media (max-width: 768px) {
+    .admin-layout {
+        flex-direction: column !important;
+    }
+    .admin-sidebar {
+        width: 100% !important;
+        height: auto !important;
+    }
+}
