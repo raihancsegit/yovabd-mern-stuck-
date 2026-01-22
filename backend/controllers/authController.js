@@ -67,3 +67,23 @@ exports.updateProfile = async (req, res) => {
         }
     } catch (err) { res.status(500).json({ error: "Update failed" }); }
 };
+
+// ৪. সব ইউজারের তালিকা দেখা (শুধুমাত্র এডমিনের জন্য)
+exports.getAllUsers = async (req, res) => {
+    try {
+        const users = await User.find().select('-password').sort({ createdAt: -1 });
+        res.json(users);
+    } catch (error) {
+        res.status(500).json({ error: "Failed to fetch users" });
+    }
+};
+
+// ৫. ইউজার ডিলিট করা
+exports.deleteUser = async (req, res) => {
+    try {
+        await User.findByIdAndDelete(req.params.id);
+        res.json({ message: "User removed" });
+    } catch (error) {
+        res.status(500).json({ error: "Delete failed" });
+    }
+};

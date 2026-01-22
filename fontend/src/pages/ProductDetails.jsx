@@ -100,6 +100,7 @@ const ProductDetails = () => {
                                 {product.title}
                             </h1>
 
+
                             {/* Price Tiers */}
                             <div className="flex gap-4 mb-6">
                                 <div className="bg-orange-50 border border-primary p-4 rounded-xl text-center flex-1 shadow-sm">
@@ -178,7 +179,49 @@ const ProductDetails = () => {
                         <div className="p-6 md:p-8">
                             {activeTab === 'spec' && <SpecTable attributes={product.attributes} />}
                             {activeTab === 'description' && <ProductDesc html={product.description} />}
-                            {activeTab === 'seller' && <SellerInfo vendor={product.vendor} location={product.location} />}
+                            {/* ProductDetails.jsx এর ভেতর Seller Info ট্যাব কন্টেন্ট */}
+{activeTab === 'seller' && (
+    <div className="bg-white p-8 rounded-3xl border border-gray-100 shadow-sm">
+        <div className="flex items-center gap-5 mb-8">
+            <div className="w-16 h-16 bg-orange-50 text-primary rounded-2xl flex items-center justify-center text-3xl shadow-sm">
+                🏢
+            </div>
+            <div>
+                <h3 className="text-xl font-black text-gray-800">{product.vendorName}</h3>
+                <p className="text-xs text-gray-400 font-bold uppercase tracking-widest mt-1">Verified 1688 Global Supplier</p>
+            </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div className="p-4 bg-gray-50 rounded-2xl border border-gray-100">
+                <span className="text-[10px] font-black text-gray-400 uppercase block mb-1">Store Rating</span>
+                <strong className="text-primary text-lg">{product.vendorScore} / 20</strong>
+            </div>
+            <div className="p-4 bg-gray-50 rounded-2xl border border-gray-100">
+                <span className="text-[10px] font-black text-gray-400 uppercase block mb-1">Main Location</span>
+                <strong className="text-gray-800 text-sm">{product.location}</strong>
+            </div>
+            <div className="p-4 bg-gray-50 rounded-2xl border border-gray-100">
+                <span className="text-[10px] font-black text-gray-400 uppercase block mb-1">Item ID</span>
+                <strong className="text-gray-800 text-sm truncate">{product.id}</strong>
+            </div>
+        </div>
+
+        <div className="flex flex-col sm:flex-row gap-4">
+            <a 
+                href={product.shopUrl} 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="flex-1 bg-secondary text-white text-center py-4 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-opacity-90 transition-all shadow-lg shadow-cyan-900/10 no-underline"
+            >
+                Visit Original Shop ↗
+            </a>
+            <button className="flex-1 bg-zinc-900 text-white py-4 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-black transition-all">
+                Contact Agent
+            </button>
+        </div>
+    </div>
+)}
                         </div>
                     </div>
                 </div>

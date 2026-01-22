@@ -55,27 +55,88 @@ exports.getMyOrders = async (req, res) => {
 // এডমিন সব অর্ডার দেখা
 exports.getAllOrders = async (req, res) => {
     try {
-        const orders = await Order.find({}).populate('user', 'name email').sort({ createdAt: -1 });
+        const orders = await Order.find()
+            .populate('user', 'name email phone') // ইউজারের তথ্যসহ
+            .sort({ createdAt: -1 }); // নতুন অর্ডার সবার আগে
         res.json(orders);
-    } catch (error) {
-        res.status(500).json({ error: "Failed to fetch all orders" });
+    } catch (err) {
+        res.status(500).json({ error: "Order fetch failed" });
     }
 };
 
 // এডমিন স্ট্যাটাস আপডেট করা
 exports.updateOrderStatus = async (req, res) => {
     try {
+        const { status, paymentStatus, shippingPrice } = req.body;
         const order = await Order.findById(req.params.id);
-        if (order) {
-            order.status = req.body.status || order.status;
-            order.paymentStatus = req.body.paymentStatus || order.paymentStatus;
-            await order.save();
-            res.json({ message: "Order status updated successfully" });
-        } else {
-            res.status(404).json({ error: "Order not found" });
-        }
-    } catch (error) {
+
+        if (!order) return res.status(404).json({ error: "Order not found" });
+
+        // ডাটা আপডেট
+        if (status) order.status = status;
+        if (paymentStatus) order.paymentStatus = paymentStatus;
+        if (shippingPrice) order.totalPrice += parseFloat(shippingPrice); // শিপিং কস্ট যোগ করা
+
+        await order.save();
+        res.json({ message: "Order updated successfully", order });
+    } catch (err) {
         res.status(500).json({ error: "Update failed" });
+    }
+};
+
+exports.getOrderDetails = async (req, res) => {
+    try {
+        const order = await Order.findById(req.params.id).populate('user', 'name email phone');
+        if (!order) {
+            return res.status(404).json({ error: "Order not found in database" });
+        }
+        res.json(order);
+    } catch (err) {
+        console.error("Single Order Fetch Error:", err.message);
+        res.status(500).json({ error: "Failed to fetch order details" });
+    }
+};
+
+// ৪. এডমিন স্ট্যাটাস আপডেট করা
+// ৪. এডমিন স্ট্যাটাস বা পেমেন্ট বা শিপিং ফি আপডেট করা (FIXED)
+exports.updateOrderStatus = async (req, res) => {
+    try {
+        const { status, paymentStatus, shippingPrice } = req.body;
+
+        // ১. অর্ডারটি খুঁজে বের করা
+        const order = await Order.findById(req.params.id);
+        if (!order) {
+            return res.status(404).json({ error: "Order not found" });
+        }
+
+        // ২. স্ট্যাটাস আপডেট (যদি রিকোয়েস্টে থাকে)
+        if (status) {
+            order.status = status;
+        }
+
+        // ৩. পেমেন্ট স্ট্যাটাস আপডেট (যদি রিকোয়েস্টে থাকে)
+        if (paymentStatus) {
+            order.paymentStatus = paymentStatus;
+        }
+
+        // ৪. শিপিং চার্জ যোগ করার লজিক (নিরাপদ ক্যালকুলেশন)
+        if (shippingPrice && !isNaN(shippingPrice)) {
+            const extraCharge = parseFloat(shippingPrice);
+            order.totalPrice = Number(order.totalPrice) + extraCharge;
+            console.log(`💰 Added Shipping Fee: ${extraCharge}. New Total: ${order.totalPrice}`);
+        }
+
+        // ৫. ডাটাবেসে সেভ করা
+        const updatedOrder = await order.save();
+
+        res.json({
+            message: "Order updated successfully",
+            order: updatedOrder
+        });
+
+    } catch (error) {
+        console.error("❌ Order Update Crash:", error.message);
+        res.status(500).json({ error: "Server Error: " + error.message });
     }
 };
 

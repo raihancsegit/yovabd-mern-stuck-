@@ -19,6 +19,8 @@ router.post('/search/image', productCtrl.searchByImage);
 router.get('/details/:id', productCtrl.getProductDetails);
 router.get('/banners', adminCtrl.getBanners);
 
+
+
 // --- ইউজার রুটস ---
 router.put('/auth/profile', auth, authCtrl.updateProfile)
 router.post('/orders', auth, orderCtrl.createOrder);
@@ -31,6 +33,7 @@ router.get('/admin/orders', auth, admin, orderCtrl.getAllOrders);
 router.put('/admin/orders/:id', auth, admin, orderCtrl.updateOrderStatus);
 router.get('/admin/settings', auth, admin, settingCtrl.getSettings);
 router.post('/admin/settings', auth, admin, settingCtrl.updateSettings);
+router.get('/settings', settingCtrl.getSettings); // সবাই দেখতে পারবে
 
 
 router.get('/admin/stats', auth, admin, adminCtrl.getDashboardStats);
@@ -38,5 +41,10 @@ router.get('/admin/banners', auth, admin, adminCtrl.getBanners);
 router.post('/admin/banners', auth, admin, adminCtrl.addBanner);
 router.delete('/admin/banners/:id', auth, admin, adminCtrl.deleteBanner);
 router.post('/admin/banners/sync', auth, admin, adminCtrl.syncBanners);
+router.get('/admin/orders/:id', auth, admin, orderCtrl.getOrderDetails);
+router.put('/admin/orders/:id', auth, admin, orderCtrl.updateOrderStatus);
+router.get('/admin/users', auth, admin, authCtrl.getAllUsers);
+router.delete('/admin/users/:id', auth, admin, authCtrl.deleteUser);
+
 
 module.exports = router;

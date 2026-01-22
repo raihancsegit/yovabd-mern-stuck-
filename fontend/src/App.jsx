@@ -14,6 +14,10 @@ import AdminRoute from './components/admin/AdminRoute';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import GeneralSettings from './pages/admin/GeneralSettings';
 import BannerManager from './pages/admin/BannerManager';
+import AdminOrders from './pages/admin/AdminOrders';
+import AdminOrderDetails from './pages/admin/AdminOrderDetails';
+import UserManager from './pages/admin/UserManager';
+
 
 const LayoutWrapper = ({ children, setQuery, setProducts, setLoading, setIsImageSearch }) => {
   const location = useLocation();
@@ -100,6 +104,10 @@ function App() {
           <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
           <Route path="/admin/settings" element={<AdminRoute><GeneralSettings /></AdminRoute>} />
           <Route path="/admin/banners" element={<AdminRoute><BannerManager /></AdminRoute>} />
+          <Route path="/admin/orders" element={<AdminRoute><AdminOrders /></AdminRoute>} />
+          <Route path="/admin/orders/:id" element={<AdminRoute><AdminOrderDetails /></AdminRoute>} />
+          <Route path="/admin/users" element={<AdminRoute><UserManager /></AdminRoute>} />
+
         </Routes>
       </LayoutWrapper>
     </Router>
